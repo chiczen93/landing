@@ -111,6 +111,11 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:18px}.pb{grid-template-columns:1fr}.sticky.show{display:block}}
 @media (max-width:420px){.packs{grid-template-columns:1fr}.trust div{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.real{background:var(--ink);color:#fff;border-radius:22px;padding:28px 20px;border:0;margin:8px 0 0}
+.real .box{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;max-width:860px;margin:0 auto}
+.real video{display:block;width:100%;max-width:340px;margin:0 auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000}
+.real h2{color:#fff}.real p{color:#cfcfd6}.real .btn{background:#fff;color:var(--ink);max-width:320px}
+@media (max-width:820px){.real .box{grid-template-columns:1fr;gap:18px;text-align:center}.real .btn{margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
@@ -160,6 +165,18 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
       </form>
     </div>
   </div>
+
+  <section class="real">
+    <div class="box">
+      <video src="img/porte.mp4" poster="img/porte.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Le legging gainant porté"></video>
+      <div>
+        <div class="kicker" style="color:#cfcfd6">En vrai, porté</div>
+        <h2>Voyez la différence dès qu’il est fermé</h2>
+        <p>Les agrafes se ferment, le ventre s’aplatit, la taille se marque et les fesses sont relevées. Et il reste opaque quand on se tourne.</p>
+        <a class="btn" href="#commande">Je veux ce résultat</a>
+      </div>
+    </div>
+  </section>
 
   <section>
     <h2>Fini le ventre qui dépasse et le legging qui glisse</h2>
