@@ -111,6 +111,30 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:18px}.pb{grid-template-columns:1fr}.sticky.show{display:block}}
 @media (max-width:420px){.packs{grid-template-columns:1fr}.trust div{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.bestsel{text-align:center}
+.bs-card{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;text-align:left;max-width:640px;margin:8px auto 0;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);text-decoration:none;transition:border-color .2s}
+.bs-card:hover{border-color:var(--ink)}
+.bs-img{position:relative}.bs-card img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;background:var(--soft)}
+.bs-tag{position:absolute;top:8px;left:8px;background:#c2410c;color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.bs-name{font-size:20px;font-weight:700;line-height:1.3}
+.bs-desc{color:var(--muted);font-size:14.5px;margin:4px 0 8px;line-height:1.5}
+.bs-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.bs-price b{font-size:26px}.bs-price span{color:var(--muted);font-weight:500}
+.bs-meta{font-size:13.5px;color:var(--ok);font-weight:600;margin-top:4px}
+.bs-btn{margin-top:12px;font-size:16px;padding:12px}
+@media (max-width:520px){.bs-card{grid-template-columns:130px 1fr;gap:12px;padding:10px}.bs-tag{top:6px;left:6px;font-size:10.5px;padding:2px 8px}.bs-name{font-size:17px}.bs-desc{font-size:13px}.bs-price b{font-size:22px}.bs-btn{font-size:14.5px;padding:10px}}
+@keyframes bs-shake{0%,82%,100%{transform:translateX(0) rotate(0)}84%{transform:translateX(-4px) rotate(-1deg)}86%{transform:translateX(4px) rotate(1deg)}88%{transform:translateX(-3px) rotate(-.6deg)}90%{transform:translateX(3px) rotate(.6deg)}92%{transform:translateX(-1px)}}
+.bs-card{animation:bs-shake 3.2s ease-in-out infinite;transform-origin:center}
+.bs-card:hover{animation-play-state:paused}
+@keyframes bs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.bs-tag{animation:bs-pulse 1.6s ease-in-out infinite}
+.bs-card{border:2px solid #dc2626;background:#fff5f5;box-shadow:0 10px 28px -12px rgba(220,38,38,.55)}
+.bs-card:hover{border-color:#b91c1c}
+.bestsel .kicker{color:#dc2626}
+.bs-tag{background:#dc2626}
+.bs-price b{color:#dc2626}
+.bs-btn{background:#dc2626;box-shadow:0 8px 20px -10px rgba(220,38,38,.8)}
+.bs-card:hover .bs-btn{background:#b91c1c}
+@media(prefers-reduced-motion:reduce){.bs-card,.bs-tag{animation:none}}
 </style>
 </head>
 <body>
@@ -212,6 +236,21 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
     <details><summary>Et si la taille ne me va pas ?</summary><p>Appelez-nous à la réception, nous échangeons la taille.</p></details>
     <details><summary>Quels coloris vais-je recevoir ?</summary><p>Un pack assorti de coloris variés, comme sur les photos. Vous pouvez indiquer vos préférences dans la note.</p></details>
     <details><summary>Le colis est-il discret ?</summary><p>Oui, rien n’est écrit sur le colis.</p></details>
+  </section>
+
+  <section class="bestsel">
+    <div class="kicker">Les plus vendus</div>
+    <h2>Nos clientes adorent aussi</h2>
+    <a class="bs-card" href="/legging-gainant/">
+      <div class="bs-img"><span class="bs-tag">🔥 Best-seller</span><img src="https://horizons-cdn.hostinger.com/1d3ed22c-1315-43ea-84c7-48d08b42b9ca/abeccf01cfae46a4a0f833b801e1bce7.jpg" alt="Legging gainant taille haute noir" width="1000" height="1500" loading="lazy"></div>
+      <div class="bs-info">
+        <div class="bs-name">Legging gainant taille haute</div>
+        <div class="bs-desc">Ventre plat · 3 rangées d’agrafes · opaque, même en squat</div>
+        <div class="bs-price"><b>199 DH</b><span>2 pièces à 299 DH</span></div>
+        <div class="bs-meta">💵 Paiement à la livraison · M à XXL</div>
+        <span class="btn bs-btn">Voir le produit</span>
+      </div>
+    </a>
   </section>
 
   <section class="final">
