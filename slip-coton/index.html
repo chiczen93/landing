@@ -134,6 +134,13 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
 .bs-price b{color:#dc2626}
 .bs-btn{background:#dc2626;box-shadow:0 8px 20px -10px rgba(220,38,38,.8)}
 .bs-card:hover .bs-btn{background:#b91c1c}
+.bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px;margin:8px auto 0}
+.bs-grid .bs-card{grid-template-columns:1fr;gap:10px;align-items:start;margin:0;padding:10px}
+.bs-grid .bs-card:nth-child(2){animation-delay:1.6s}
+.bs-grid .bs-card img{aspect-ratio:1/1}
+.bs-grid .bs-info{display:flex;flex-direction:column;height:100%}.bs-grid .bs-btn{margin-top:auto}
+.bs-grid .bs-meta{margin-bottom:10px}
+@media (max-width:520px){.bs-grid{gap:10px}.bs-grid .bs-card{grid-template-columns:1fr;padding:8px}.bs-grid .bs-name{font-size:15px}.bs-grid .bs-desc{font-size:12px}.bs-grid .bs-price b{font-size:20px}.bs-grid .bs-price span{font-size:12px}.bs-grid .bs-meta{font-size:11.5px}.bs-grid .bs-btn{font-size:13.5px;padding:9px}}
 @media(prefers-reduced-motion:reduce){.bs-card,.bs-tag{animation:none}}
 </style>
 </head>
@@ -241,16 +248,28 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13.5p
   <section class="bestsel">
     <div class="kicker">Les plus vendus</div>
     <h2>Nos clientes adorent aussi</h2>
-    <a class="bs-card" href="/legging-gainant/">
-      <div class="bs-img"><span class="bs-tag">🔥 Best-seller</span><img src="https://horizons-cdn.hostinger.com/1d3ed22c-1315-43ea-84c7-48d08b42b9ca/abeccf01cfae46a4a0f833b801e1bce7.jpg" alt="Legging gainant taille haute noir" width="1000" height="1500" loading="lazy"></div>
-      <div class="bs-info">
-        <div class="bs-name">Legging gainant taille haute</div>
-        <div class="bs-desc">Ventre plat · 3 rangées d’agrafes · opaque, même en squat</div>
-        <div class="bs-price"><b>199 DH</b><span>2 pièces à 299 DH</span></div>
-        <div class="bs-meta">💵 Paiement à la livraison · M à XXL</div>
-        <span class="btn bs-btn">Voir le produit</span>
-      </div>
-    </a>
+    <div class="bs-grid">
+      <a class="bs-card" href="/legging-gainant/">
+        <div class="bs-img"><span class="bs-tag">🔥 Best-seller</span><img src="https://horizons-cdn.hostinger.com/1d3ed22c-1315-43ea-84c7-48d08b42b9ca/abeccf01cfae46a4a0f833b801e1bce7.jpg" alt="Legging gainant taille haute noir" width="1000" height="1500" loading="lazy"></div>
+        <div class="bs-info">
+          <div class="bs-name">Legging gainant taille haute</div>
+          <div class="bs-desc">Ventre plat · 3 rangées d’agrafes · opaque</div>
+          <div class="bs-price"><b>199 DH</b><span>2 pièces à 299 DH</span></div>
+          <div class="bs-meta">💵 Paiement à la livraison · M à XXL</div>
+          <span class="btn bs-btn">Voir le produit</span>
+        </div>
+      </a>
+      <a class="bs-card" href="/collant-sculptant/">
+        <div class="bs-img"><span class="bs-tag">🔥 Best-seller</span><img src="/collant-sculptant/img/g1.webp" alt="Collant polaire sculptant taille haute" width="900" height="1200" loading="lazy"></div>
+        <div class="bs-info">
+          <div class="bs-name">Collant polaire sculptant</div>
+          <div class="bs-desc">Doublure polaire chaude · effet jambes nues</div>
+          <div class="bs-price"><b>179 DH</b><span>2 pièces à 219 DH</span></div>
+          <div class="bs-meta">🚚 Livraison gratuite · S à 3XL</div>
+          <span class="btn bs-btn">Voir le produit</span>
+        </div>
+      </a>
+    </div>
   </section>
 
   <section class="final">
