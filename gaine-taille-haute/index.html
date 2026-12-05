@@ -131,7 +131,7 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
 }
 @media (max-width:420px){.benefits{grid-template-columns:1fr}.duo{grid-template-columns:1fr 1fr;gap:8px}}
 .vids{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;margin:0 auto}
-.vids img{width:100%;height:auto;border-radius:var(--radius);background:var(--rose)}
+.vids video{width:100%;height:auto;border-radius:var(--radius);background:var(--rose);display:block}
 </style>
 </head>
 <body>
@@ -194,8 +194,8 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
     <h2>Voyez-la en action</h2>
     <p class="sub">Mise en place et rendu sous une robe moulante.</p>
     <div class="vids">
-      <img src="img/video1.gif" alt="Culotte gainante taille haute en vidéo" loading="lazy" width="270" height="480">
-      <img src="img/video2.gif" alt="Culotte gainante taille haute, essayage en vidéo" loading="lazy" width="270" height="480">
+      <video src="img/video1.mp4" poster="img/video1-poster.jpg" autoplay muted loop playsinline preload="metadata" width="360" height="640" aria-label="Culotte gainante taille haute en vidéo"></video>
+      <video src="img/video2.mp4" poster="img/video2-poster.jpg" autoplay muted loop playsinline preload="metadata" width="360" height="640" aria-label="Culotte gainante taille haute, essayage en vidéo"></video>
     </div>
   </section>
 
