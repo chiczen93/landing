@@ -67,7 +67,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 10px}
     <div>
       <b>Culotte gainante taille haute</b>
       <ul>
-        <li>Coloris : <span id="rCoul"></span></li>
         <li>Taille : <span id="rTaille"></span> · <span id="rQ"></span> pièces</li>
       </ul>
       <div class="tot">Total : <span id="rPrix"></span> DH · livraison gratuite</div>
@@ -90,7 +89,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 10px}
   var c = {}; try { c = JSON.parse(sessionStorage.getItem('gt_cmd') || '{}'); } catch (e) {}
   if (c.nom) document.getElementById('titre').textContent = 'Merci ' + c.nom + ', votre commande est bien reçue';
   if (c.prix) {
-    document.getElementById('rCoul').textContent = c.coul || '';
     document.getElementById('rPrix').textContent = c.prix;
     document.getElementById('rTaille').textContent = c.taille || '';
     document.getElementById('rQ').textContent = c.q || '';

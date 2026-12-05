@@ -19,7 +19,6 @@ window.PAGE = {
   q: 3,
   offre: '3 pièces',
   tailles: ['XL', 'XXL', '3XL', '4XL'],
-  couleurs: [{ id: 'beige', fr: 'Beige', hex: '#e2c3a5' }, { id: 'noir', fr: 'Noir', hex: '#1c1c1c' }, { id: 'blanc', fr: 'Blanc', hex: '#ffffff' }],
   photos: ['img/hero1.jpg', 'img/hero2.jpg', 'img/hero3.jpg', 'img/hero4.jpg', 'img/hero5.jpg', 'img/hero6.jpg']
 };
 /* Meta Pixel */
@@ -155,9 +154,6 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
 
       <form class="order" id="commande" novalidate>
         <h2>Commandez en 30 secondes</h2>
-        <span class="lbl">Vos 3 pièces <em>choisissez les coloris</em><span class="cnt" id="cnt">3 / 3</span></span>
-        <div class="coul" id="coul"></div>
-        <div class="err" data-for="coul"></div>
         <span class="lbl">Taille <em>(selon votre tour de hanches)</em></span>
         <div class="tailles" id="tailles"></div>
         <div class="err" data-for="taille"></div>
@@ -165,7 +161,7 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
         <div class="field"><input name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Téléphone * (06 / 07)" required><div class="err" data-for="telephone"></div></div>
         <div class="field"><input name="ville" autocomplete="address-level2" placeholder="Ville *" required><div class="err" data-for="ville"></div></div>
         <div class="field"><input name="adresse" autocomplete="street-address" placeholder="Adresse (facultatif)"></div>
-        <div class="field"><input name="note" placeholder="Précisions (facultatif)"></div>
+        <div class="field"><input name="note" placeholder="Précisions (ex. coloris souhaités)"></div>
         <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" id="btn" type="submit">Commander · 199 DH</button>
         <div class="err" id="errForm" style="text-align:center"></div>
@@ -229,7 +225,7 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
     <h2>Questions fréquentes</h2>
     <details><summary>Comment se passe le paiement ?</summary><p>Vous payez en espèces au livreur à la réception, après avoir vu le produit. Aucun paiement à l'avance.</p></details>
     <details><summary>Quel est le délai de livraison ?</summary><p>De 24 à 72 heures selon votre ville. La livraison est gratuite dans tout le Maroc.</p></details>
-    <details><summary>Puis-je mélanger les coloris ?</summary><p>Oui. Dans le formulaire, répartissez vos 3 pièces entre beige, noir et blanc comme vous le souhaitez. La taille est la même pour les 3 pièces.</p></details>
+    <details><summary>Puis-je mélanger les coloris ?</summary><p>Oui. Indiquez vos coloris souhaités (beige, noir, blanc) dans le champ « Précisions » et notre équipe vous les confirme lors de l'appel. La taille est la même pour les 3 pièces.</p></details>
     <details><summary>Comment choisir ma taille ?</summary><p>Prenez la taille correspondant à votre tour de hanches. Si vous hésitez, notre équipe vous conseille au téléphone avant l'envoi.</p></details>
   </section>
 
@@ -267,29 +263,6 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
   setInterval(function () { if (Date.now() < pause || document.hidden) return; aller((cur + 1) % P.photos.length); }, 3500);
   marquer(0);
 
-  /* coloris : 3 pièces à répartir */
-  var qte = { beige: 1, noir: 1, blanc: 1 };
-  var coul = document.getElementById('coul');
-  coul.innerHTML = P.couleurs.map(function (c) {
-    return '<div class="row"><i style="background:' + c.hex + '"></i><span class="n">' + c.fr + '</span><button type="button" data-c="' + c.id + '" data-d="-1" aria-label="Moins de ' + c.fr + '">−</button><output id="q_' + c.id + '">' + qte[c.id] + '</output><button type="button" data-c="' + c.id + '" data-d="1" aria-label="Plus de ' + c.fr + '">+</button></div>';
-  }).join('');
-  function total() { return P.couleurs.reduce(function (s, c) { return s + qte[c.id]; }, 0); }
-  function majCoul() {
-    var t = total();
-    P.couleurs.forEach(function (c) { document.getElementById('q_' + c.id).textContent = qte[c.id]; });
-    [].forEach.call(coul.querySelectorAll('button'), function (b) { var id = b.getAttribute('data-c'), d = Number(b.getAttribute('data-d')); b.disabled = d < 0 ? qte[id] <= 0 : t >= P.q; });
-    document.getElementById('cnt').textContent = t + ' / ' + P.q;
-    if (t === P.q) erreur('coul', '');
-  }
-  coul.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var id = b.getAttribute('data-c'), d = Number(b.getAttribute('data-d'));
-    if (d > 0 && total() >= P.q) return; if (d < 0 && qte[id] <= 0) return;
-    qte[id] += d; majCoul();
-  });
-  majCoul();
-  function resume() { return P.couleurs.filter(function (c) { return qte[c.id] > 0; }).map(function (c) { return qte[c.id] + ' ' + c.fr.toLowerCase(); }).join(' + '); }
-
   document.getElementById('tailles').innerHTML = P.tailles.map(function (t) { return '<label><input type="radio" name="taille" value="' + t + '"><span>' + t + '</span></label>'; }).join('');
   f.addEventListener('change', function (e) { if (e.target.name === 'taille') erreur('taille', ''); });
 
@@ -313,13 +286,12 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
     erreur('ville', ville.length < 2 ? 'Saisissez votre ville' : ''); if (ville.length < 2) ok = false;
     var tl = (f.querySelector('input[name=taille]:checked') || {}).value;
     erreur('taille', tl ? '' : 'Choisissez votre taille'); if (!tl) ok = false;
-    erreur('coul', total() === P.q ? '' : 'Répartissez exactement ' + P.q + ' pièces'); if (total() !== P.q) ok = false;
     if (!ok) { var e1 = f.querySelector('.err:not(:empty)'); if (e1) e1.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (f.site.value) return; // robot
-    var adresse = f.adresse.value.trim(), rc = resume(), note = [rc, f.note.value.trim()].filter(Boolean).join(' · ');
+    var adresse = f.adresse.value.trim(), note = f.note.value.trim();
     var eventId = 'lp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     var data = new URLSearchParams({
-      produit: P.produit, taille: tl + ' — ' + rc, quantite: P.offre, prix: String(P.prix),
+      produit: P.produit, taille: tl, quantite: P.offre, prix: String(P.prix),
       nom: nom, telephone: t, ville: adresse ? ville + ' - ' + adresse : ville, note: note,
       page: location.pathname, event_id: eventId,
       pixels: PAGE.pixelsMeta.join(','), fbp: cookie('_fbp'), fbc: cookie('_fbc') || fbcUrl(), url: location.href
@@ -331,7 +303,7 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
     document.getElementById('errForm').textContent = '';
     fetch(P.webhook, { method: 'POST', body: data }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
-      var cmd = { nom: nom.split(' ')[0], coul: rc, prix: P.prix, q: P.q, taille: tl, ev: eventId, tel: t };
+      var cmd = { nom: nom.split(' ')[0], prix: P.prix, q: P.q, taille: tl, ev: eventId, tel: t };
       try { sessionStorage.setItem('gt_cmd', JSON.stringify(cmd)); } catch (e) {}
       location.replace('merci.html?ev=' + encodeURIComponent(eventId) + '&v=' + P.prix + '&q=' + P.q);
     }).catch(function () {
