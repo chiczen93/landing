@@ -128,6 +128,14 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
   .sticky.show{display:block}
 }
 @media (max-width:420px){.benefits{grid-template-columns:1fr}}
+.porte{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.porte figure{margin:0}
+.porte img{width:100%;height:auto;border-radius:var(--radius);background:var(--soft)}
+.porte figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+.porte-txt{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.porte-txt li{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;font-size:15px;color:var(--muted)}
+.porte-txt li b{display:block;color:var(--ink);margin-bottom:2px}
+@media (max-width:820px){.porte{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none}.porte::-webkit-scrollbar{display:none}.porte figure{flex:0 0 82%;scroll-snap-align:center}.porte-txt{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -180,6 +188,20 @@ footer{padding:28px 0 100px;text-align:center;color:var(--muted);font-size:13px}
       <li><span>🎀</span><b>Côtelé</b>Un joli tissu côtelé aux finitions soignées.</li>
       <li><span>🎨</span><b>4 coloris assortis</b>Noir, gris, mauve et pêche dans chaque pack.</li>
       <li><span>💰</span><b>Pack avantageux</b>5 pièces à 160 DH ou 10 pièces à 220 DH.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Comment il se porte</h2>
+    <div class="porte">
+      <figure><img src="img/porte1.jpg" alt="String côtelé noir porté, vue de face et de dos" loading="lazy"><figcaption>Vue de face et de dos</figcaption></figure>
+      <figure><img src="img/porte2.jpg" alt="String côtelé blanc porté, vue de face et de dos" loading="lazy"><figcaption>Vue de face et de dos</figcaption></figure>
+      <figure><img src="img/porte3.jpg" alt="String côtelé gris porté, vue de face et de dos" loading="lazy"><figcaption>Vue de face et de dos</figcaption></figure>
+    </div>
+    <ul class="porte-txt">
+      <li><b>Taille douce</b>Un bord fin et confortable, agréable toute la journée.</li>
+      <li><b>Coton côtelé</b>Le tissu épouse la forme du corps avec un aspect côtelé.</li>
+      <li><b>Finition discrète</b>Petite étiquette sur le côté, coupe string classique.</li>
     </ul>
   </section>
 
