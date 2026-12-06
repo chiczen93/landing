@@ -2726,7 +2726,7 @@ function blocLivreur(o) {
 }
 const SUIVI_IRY = { nom: 'Nouhaila', tel: '0700113434' };
 function blocSuivi(o) {
-  if (!['ADMIN', 'HAJIBA'].includes(st.agent) || !o.colis) return null;
+  if (!o.colis) return null;
   const t9 = SUIVI_IRY.tel.replace(/\D/g, '').slice(-9);
   const msg = ['السلام عليكم ' + SUIVI_IRY.nom + '، معاك Zena Shop.', 'بخصوص الكولي: ' + o.colis,
     '👤 ' + (o.client || '—') + (o.tel ? ' · ' + o.tel : ''), o.ville ? '📍 ' + o.ville : null, o.livraison ? '📌 الحالة: ' + o.livraison : null,
