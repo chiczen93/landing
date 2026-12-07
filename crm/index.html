@@ -2050,12 +2050,11 @@ const lireMap = k => { try { return JSON.parse(store.get(k + st.agent) || '{}') 
 const ecrireMap = (k, m) => store.set(k + st.agent, JSON.stringify(m));
 const debutJour = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 // une situation écrite reste valable jusqu'au lendemain 20:00 ; après, le colis revient s'il n'est toujours pas livré
-const finCycleLiv = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 20, 0, 0).getTime(); };
-const valideLiv = (o, t) => !!t && t >= tLiv(o.dliv) && Date.now() < finCycleLiv(t);
+// colis annulé chez la société : revient chaque matin (minuit) jusqu'à livré / retour ; les autres : lendemain 20:00
+const finCycleLiv = (t, o) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, o && o.g === 'annule' ? 0 : 20, 0, 0).getTime(); };
+const valideLiv = (o, t) => !!t && t >= tLiv(o.dliv) && Date.now() < finCycleLiv(t, o);
 const lignesLivreur = o => String(o.notes || '').split('\n').map(l => l.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) · ([A-Z]+) · Note · Livreur\s*-?\s*(.*)$/)).filter(Boolean);
 function traiteLiv(o) {
-  // colis annulé chez la société : une fois la situation écrite (après le statut), elle ne revient plus jamais
-  if (o.g === 'annule') { const t0 = tLiv(o.dliv), tf = lireMap('liv_faits_')[o.colis] || 0; if ((tf && tf >= t0) || lignesLivreur(o).some(m => tLiv(m[1]) >= t0)) return true; }
   if (valideLiv(o, lireMap('liv_faits_')[o.colis] || 0)) return true;
   return lignesLivreur(o).some(m => valideLiv(o, tLiv(m[1])));
 }
