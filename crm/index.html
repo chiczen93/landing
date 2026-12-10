@@ -2222,7 +2222,7 @@ function montrerReporte(o, n) {
 function montrerAnnulHajiba(a, n) {
   ALR.ouvert = true; jouerSon(SON_PASREP);
   const i = a.infos || {}, soc = i.societe || (/^CL-IRY/i.test(a.colis) ? 'Irsaliyat' : 'Colya');
-  const site = soc === 'Irsaliyat' ? 'https://irsaliyat.ma' : 'https://colyamaroc.app/clients/parcels';
+  const site = soc === 'Irsaliyat' ? 'https://irsaliyat.ma' : 'https://app.colyamaroc.ma/parcels';
   const fond = el('div', { class: 'alr-fond' }), carte = el('div', { class: 'alr rouge' });
   const fait = el('button', { class: 'alr-b ok', onclick: async () => { fait.disabled = true; try { await api('annul', { op: 'fait', colis: a.colis }); a.etat = 'fait'; toast('Annulation enregistrée'); fond.remove(); ALR.ouvert = false; setTimeout(verifierAlertes, 400); } catch (e) { toast(e.message, true); fait.disabled = false; } } }, "✓ C'est annulé sur " + soc);
   carte.append(el('div', { class: 'alr-ic', style: 'background:#3a1418' }, '🛑'),
