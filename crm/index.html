@@ -1756,7 +1756,7 @@ setInterval(() => { if (document.visibilityState === 'visible') chargerStock(); 
 // Calculé depuis les colis de l'application (les livrés restent 7 jours avant le nettoyage de la nuit).
 // Plus tard : versé / non versé et factures lus directement chez Irsaliyat.
 const ARG = { liste: [], vu: 0 };
-const societeArg = o => /colya/i.test(o.livraison || '') || /^(api|\d)/i.test(o.colis || '') ? 'Colya' : 'Irsaliyat';
+const societeArg = o => /colya/i.test(o.livraison || '') || /^(api|lm|\d)/i.test(o.colis || '') ? 'Colya' : 'Irsaliyat';
 const prixArg = o => Number(String(o.total || '').replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
 const livreArg = o => /^livr[ée]/i.test(String(o.livraison || '').trim());
 const finiArg = o => /retour|retourn|refus|annul/i.test(String(o.livraison || ''));
@@ -1941,7 +1941,7 @@ function voirArgent() {
     el('div', { class: 'arg-note', text: "Montants = prix des colis livrés (avant les frais de livraison). Factures Irsaliyat lues chaque heure sur irsaliyat.ma." })));
   document.body.append(fond);
 }
-const etatStk = o => !o.colis ? ['Confirmé', 'ok'] : /colya/i.test(o.livraison) || /^\d/.test(o.colis) ? ['Colya · ' + (o.livraison || 'En attente').replace(/envoy[ée] [àa] colya/i, 'Envoyé'), 'b'] : ['Irsaliyat · ' + (o.livraison || '').replace(/envoy[ée] [àa] irsaliyat/i, 'Envoyé').replace('En attente de ramassage', 'Attente ramassage'), 'w'];
+const etatStk = o => !o.colis ? ['Confirmé', 'ok'] : /colya/i.test(o.livraison) || /^(api|lm|\d)/i.test(o.colis) ? ['Colya · ' + (o.livraison || 'En attente').replace(/envoy[ée] [àa] colya/i, 'Envoyé'), 'b'] : ['Irsaliyat · ' + (o.livraison || '').replace(/envoy[ée] [àa] irsaliyat/i, 'Envoyé').replace('En attente de ramassage', 'Attente ramassage'), 'w'];
 async function ouvrirStock() {
   const fond = el('div', { class: 'lu-fond', style: 'position:fixed;z-index:95', onclick: e => { if (e.target === fond) fond.remove(); } });
   const sheet = el('div', { class: 'lu-sheet stk', style: 'max-height:90%' });
