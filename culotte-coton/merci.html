@@ -67,7 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:24px 0 10px
     <div>
       <b>الكولوط القطني بالدونتيل</b>
       <ul>
-        <li>اللون: <span id="rCoul"></span> · المقاس: <span id="rTaille" dir="ltr"></span> · <span id="rQte"></span></li>
+        <li>المقاس: <span id="rTaille" dir="ltr"></span> · <span id="rQte"></span></li>
       </ul>
       <div class="tot">المجموع: <span id="rPrix"></span> درهم · التوصيل فابور</div>
     </div>
@@ -90,7 +90,6 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:24px 0 10px
   if (c.nom) document.getElementById('titre').textContent = 'شكراً ' + c.nom + '، الطلب ديالك توصلنا 🤍';
   if (c.prix) {
     document.getElementById('rTaille').textContent = c.taille || '';
-    document.getElementById('rCoul').textContent = c.coul || '';
     document.getElementById('rQte').textContent = c.qte || '';
     document.getElementById('rPrix').textContent = c.prix;
     document.getElementById('recap').hidden = false;
