@@ -27,7 +27,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
 
     // Adresse de l'application (nouvelle interface du CRM)
-    private static final String URL_APP = "https://chiczen93.github.io/landing/crm-v2/";
+    private static final String URL_APP = "https://chiczen93.github.io/landing/app/";
     private static final String HOTE_APP = "chiczen93.github.io";
 
     private static final int REQ_FICHIER = 11;
@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " ZenaCRMApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " ZenaCRMApp/1.1");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 

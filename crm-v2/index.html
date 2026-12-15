@@ -760,6 +760,7 @@ async function login(pin) {
   // Rapidité : les commandes partent en premier, le reste est étalé (le navigateur limite à ~6 requêtes en parallèle vers le serveur)
   $('#fab-chat').hidden = false; lireLus();
   charger();
+  if (/[?&]chat=1/.test(location.search)) { setTimeout(() => ouvrirChat(), 400); }
   setTimeout(() => { chargerAlertes(); chargerChat(); signalPresence().then(chargerPresence); }, 1200);
   setTimeout(() => {
     chargerAnnonces(); chargerStats();
