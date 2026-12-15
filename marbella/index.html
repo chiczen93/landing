@@ -84,10 +84,14 @@ html,body{overflow-x:hidden}
 .tailles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tailles button{height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600}
 .tailles button.on{border-color:var(--ink);background:var(--ink);color:#fff}
-.couleurs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.coul{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;background:#fff;font-size:11.5px;line-height:1.2;text-align:center}
-.coul.on{border-color:var(--ink);background:var(--cream)}
-.coul i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.couleurs{display:flex;gap:10px;flex-wrap:wrap}
+.coul{border:2px solid transparent;border-radius:50%;padding:3px;background:#fff;line-height:0}
+.coul.on{border-color:var(--ink)}
+.coul i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.pastilles{display:flex;gap:6px;flex:1}
+.pastilles button{border:2px solid transparent;border-radius:50%;padding:2px;background:#fff;line-height:0}
+.pastilles button.on{border-color:var(--ink)}
+.pastilles i{display:block;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .pieces{display:grid;gap:8px}
 .piece{display:flex;align-items:center;gap:10px;font-size:13px}
 .piece span{width:64px;color:var(--muted)}
@@ -220,11 +224,11 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
   <div class="fiche" id="commander">
     <span class="eyebrow">Legging côtelé · tous les jours</span>
     <h1>Le legging que vous portez tous les jours, pas juste une fois</h1>
-    <p class="lead">Taille haute large, maille côtelée épaisse, quatre tons faciles à porter. Pour le sport, la maison, les courses ou une sortie avec des baskets et un pull long.</p>
+    <p class="lead">Taille haute large, maille côtelée épaisse, cinq couleurs faciles à porter. Pour le sport, la maison, les courses ou une sortie avec des baskets et un pull long.</p>
     <ul class="puces">
       <li><svg width="16" height="16"><use href="#i-check"/></svg>Ceinture haute qui reste en place, sans rouler</li>
       <li><svg width="16" height="16"><use href="#i-check"/></svg>Maille côtelée épaisse, pas transparente en mouvement</li>
-      <li><svg width="16" height="16"><use href="#i-check"/></svg>Du S au 3XL · 4 couleurs neutres</li>
+      <li><svg width="16" height="16"><use href="#i-check"/></svg>Du S au 3XL · 5 couleurs</li>
     </ul>
     <div class="prix"><b id="p-now">259 DH</b><s id="p-old">477 DH</s><span class="eco" id="p-eco">Vous économisez 218 DH</span></div>
 
@@ -233,7 +237,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
       <div class="offres" id="offres"></div>
       <div class="lab">2. Taille <a href="#tailles" style="font-weight:500;color:var(--muted)">Guide des tailles</a></div>
       <div class="tailles" id="tailles"></div>
-      <div id="bloc-coul1"><div class="lab">3. Couleur <span id="coul-nom"></span></div><div class="couleurs" id="couleurs"></div></div>
+      <div id="bloc-coul1"><div class="lab">3. Couleur</div><div class="couleurs" id="couleurs"></div></div>
       <div id="bloc-coul3" class="cache"><div class="lab">3. Couleurs de vos 3 pièces <span>mélange possible</span></div><div class="pieces" id="pieces"></div></div>
       <div class="lab">4. Vos coordonnées</div>
       <form id="form" novalidate>
@@ -286,7 +290,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
 </div></section>
 
 <section class="sec" id="details" style="padding-top:0"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Portés au quotidien</span><h2>Quatre tons qui vont avec tout</h2><p>Noir, anthracite foncé, gris moyen et taupe chaud : avec un blazer, un bomber ou un simple haut.</p></div>
+  <div class="sec-head"><span class="eyebrow">Portés au quotidien</span><h2>Cinq couleurs qui vont avec tout</h2><p>Noir, anthracite, bleu chiné, vieux rose et beige : avec un blazer, un bomber ou un simple haut.</p></div>
   <div class="photos" id="photos"></div>
 </div></section>
 
@@ -340,7 +344,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
 
 <section class="sec final"><div class="wrap">
   <h2>Un legging pour tous les jours,<br>pas seulement pour la photo</h2>
-  <p>Taille haute, maille côtelée, quatre tons neutres. Une pièce à 159 DH, ou deux pièces plus une offerte à 259 DH.</p>
+  <p>Taille haute, maille côtelée, cinq couleurs. Une pièce à 159 DH, ou deux pièces plus une offerte à 259 DH.</p>
   <a class="btn" href="#commander" style="padding:15px 26px;font-size:16px">Commander — 259 DH</a>
   <div style="margin-top:12px;font-size:13px;color:var(--muted)">Livraison partout au Maroc · paiement à la réception</div>
 </div></section>
@@ -368,8 +372,8 @@ const OFFRES = [
   { id: 'marbella-1', titre: '1 pièce', sous: 'Le legging du quotidien', now: 159, old: null, qty: 1 }
 ];
 const TAILLES = [['S', '60-66', '86-92', 'Ajusté', 86, 92], ['M', '66-72', '92-98', 'Confort', 92, 98], ['L', '72-80', '98-106', 'Confort', 98, 106], ['XL', '80-88', '106-114', 'Ample', 106, 114], ['XXL', '88-96', '114-122', 'Ample', 114, 122], ['3XL', '96-106', '122-132', 'Très confort', 122, 132]];
-const COULEURS = [{ n: 'Noir', h: '#1a1a1a', s: 3 }, { n: 'Gris anthracite foncé', h: '#3c3c3c', s: 0 }, { n: 'Gris moyen foncé', h: '#6b6b6b', s: 7 }, { n: 'Taupe gris chaud', h: '#9a8b7c', s: 4 }];
-const st = { offre: 0, taille: 'M', coul: 1, pieces: [1, 0, 3], img: 0, envoi: false, ic: false };
+const COULEURS = [{ n: 'Noir', h: '#151515', s: 3 }, { n: 'Anthracite chiné', h: 'repeating-linear-gradient(90deg,#2b2b2d 0 3px,#4a4a4d 3px 6px)', s: 0 }, { n: 'Bleu chiné', h: 'repeating-linear-gradient(90deg,#2c3a57 0 3px,#6a7fa6 3px 6px)', s: null }, { n: 'Vieux rose chiné', h: 'repeating-linear-gradient(90deg,#3a2028 0 3px,#a8667a 3px 6px)', s: null }, { n: 'Beige', h: 'repeating-linear-gradient(90deg,#a99482 0 3px,#cbb8a6 3px 6px)', s: 4 }];
+const st = { offre: 0, taille: 'M', coul: 0, pieces: [0, 1, 4], img: 0, envoi: false, ic: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -393,9 +397,8 @@ function rendre() {
   const o = OFFRES[st.offre];
   $('#offres').innerHTML = OFFRES.map((x, i) => '<button type="button" class="offre' + (i === st.offre ? ' on' : '') + '" data-o="' + i + '">' + (x.best ? '<span class="ruban">MEILLEURE OFFRE</span>' : '') + '<span class="rad"></span><span class="x"><b>' + x.titre + '</b><span>' + x.sous + '</span></span><span class="p"><b>' + x.now + ' DH</b>' + (x.old ? '<s>' + x.old + ' DH</s>' : '') + '</span></button>').join('');
   $('#tailles').innerHTML = TAILLES.map(t => '<button type="button" class="' + (t[0] === st.taille ? 'on' : '') + '" data-t="' + t[0] + '">' + t[0] + '</button>').join('');
-  $('#couleurs').innerHTML = COULEURS.map((c, i) => '<button type="button" class="coul' + (i === st.coul ? ' on' : '') + '" data-c="' + i + '"><i style="background:' + c.h + '"></i>' + c.n + '</button>').join('');
-  $('#coul-nom').textContent = COULEURS[st.coul].n;
-  $('#pieces').innerHTML = [0, 1, 2].map(k => '<label class="piece"><span>Pièce ' + (k + 1) + (k === 2 ? ' 🎁' : '') + '</span><select data-p="' + k + '">' + COULEURS.map((c, i) => '<option value="' + i + '"' + (i === st.pieces[k] ? ' selected' : '') + '>' + c.n + '</option>').join('') + '</select></label>').join('');
+  $('#couleurs').innerHTML = COULEURS.map((c, i) => '<button type="button" class="coul' + (i === st.coul ? ' on' : '') + '" data-c="' + i + '" aria-label="' + c.n + '"><i style="background:' + c.h + '"></i></button>').join('');
+    $('#pieces').innerHTML = [0, 1, 2].map(k => '<div class="piece"><span>Pièce ' + (k + 1) + (k === 2 ? ' 🎁' : '') + '</span><div class="pastilles">' + COULEURS.map((c, i) => '<button type="button" class="' + (i === st.pieces[k] ? 'on' : '') + '" data-pk="' + k + '" data-pc="' + i + '" aria-label="' + c.n + '"><i style="background:' + c.h + '"></i></button>').join('') + '</div></div>').join('');
   $('#bloc-coul1').classList.toggle('cache', o.qty === 3); $('#bloc-coul3').classList.toggle('cache', o.qty !== 3);
   const p = o.now + ' DH';
   $('#p-now').textContent = p; $('#r-tot').textContent = p; $('#go-p').textContent = p; $('#b-p').textContent = p; $('#b-o').textContent = o.titre + ' · taille ' + st.taille;
@@ -406,9 +409,9 @@ $('#t-tailles tbody').innerHTML = TAILLES.map(t => '<tr data-t="' + t[0] + '"><t
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-o]'); if (o) { st.offre = +o.dataset.o; rendre(); }
   const t = e.target.closest('[data-t]'); if (t && t.tagName === 'BUTTON') { st.taille = t.dataset.t; rendre(); }
-  const c = e.target.closest('[data-c]'); if (c) { st.coul = +c.dataset.c; voirImg(COULEURS[st.coul].s); rendre(); }
+  const c = e.target.closest('[data-c]'); if (c) { st.coul = +c.dataset.c; if (COULEURS[st.coul].s !== null) voirImg(COULEURS[st.coul].s); rendre(); }
+  const pk = e.target.closest('[data-pk]'); if (pk) { const i = +pk.dataset.pc; st.pieces[+pk.dataset.pk] = i; if (COULEURS[i].s !== null) voirImg(COULEURS[i].s); rendre(); }
 });
-document.addEventListener('change', e => { const s = e.target.closest('[data-p]'); if (s) { st.pieces[+s.dataset.p] = +s.value; voirImg(COULEURS[+s.value].s); } });
 rendre();
 
 // calcul de taille
