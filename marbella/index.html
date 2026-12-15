@@ -244,7 +244,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
       <div class="lab">2. Taille <a href="#tailles" style="font-weight:500;color:var(--muted)">Guide des tailles</a></div>
       <div class="tailles" id="tailles"></div>
       <div id="bloc-coul1"><div class="lab">3. Couleur</div><div class="couleurs" id="couleurs"></div></div>
-      <div id="bloc-coul3" class="cache"><div class="lab">3. Couleurs de vos 3 pièces <span>mélange possible</span></div><div class="pieces" id="pieces"></div></div>
+      <div id="bloc-coul3" class="cache"><div class="lab"><b id="nb-p" style="font-weight:600">3. Couleurs de vos 3 pièces</b> <span>mélange possible</span></div><div class="pieces" id="pieces"></div></div>
       <div class="lab">4. Vos coordonnées</div>
       <form id="form" novalidate>
         <input class="champ" id="f-nom" autocomplete="name" placeholder="Nom complet" maxlength="60">
@@ -352,14 +352,14 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
   <details><summary>Comment se passe le paiement ?</summary><p>Paiement à la livraison, en espèces, directement au livreur. Vous ne payez rien à l’avance.</p></details>
   <details><summary>Quels sont les délais de livraison ?</summary><p>Livraison partout au Maroc, en général sous 24 à 72 heures selon la ville. Un agent vous appelle pour confirmer la commande.</p></details>
   <details><summary>Comment choisir ma taille ?</summary><p>Tailles S, M, L, XL, XXL et 3XL. Reportez-vous au tour de taille et de hanches. Entre deux tailles, prenez la plus grande.</p></details>
-  <details><summary>Puis-je mélanger les couleurs dans l’offre 2 + 1 ?</summary><p>Oui. Choisissez la couleur de chacune des trois pièces dans le formulaire.</p></details>
+  <details><summary>Puis-je mélanger les couleurs ?</summary><p>Oui. Dans les offres 2 pièces et 2 + 1, choisissez la couleur de chaque pièce dans le formulaire.</p></details>
   <details><summary>Et si la taille ne convient pas ?</summary><p>Contactez-nous sur WhatsApp : nous organisons l’échange de taille.</p></details>
   <details><summary>Comment entretenir le legging ?</summary><p>Lavage à 30°, programme doux, à l’envers. Évitez le sèche-linge à haute température pour préserver la maille et la teinte.</p></details>
 </div></section>
 
 <section class="sec final"><div class="wrap">
   <h2>Un legging pour tous les jours,<br>pas seulement pour la photo</h2>
-  <p>Taille haute, maille côtelée, cinq couleurs. Une pièce à 159 DH, ou deux pièces plus une offerte à 259 DH.</p>
+  <p>Taille haute, maille côtelée, cinq couleurs. Une pièce à 159 DH, deux pièces à 200 DH, ou deux pièces plus une offerte à 259 DH.</p>
   <a class="btn" href="#commander" style="padding:15px 26px;font-size:16px">Commander — 259 DH</a>
   <div style="margin-top:12px;font-size:13px;color:var(--muted)">Livraison partout au Maroc · paiement à la réception</div>
 </div></section>
@@ -384,6 +384,7 @@ const IMGS = ['66b418c0252e0d515181e738d3d8f579', 'c1baa44513051f152f2c537e3ea5b
 const PHOTOS = ['199f73bc00b85bf3d2e7f5f799fd24a7', '5e672ae56b4e93e15f2dfc706e0711e3', '8452035b08c201e58d0bf1f2645ecb9d', '26392bc4203b491fa9cb042584c9be44', '42658244a92eb4286e449720e02afc2a', 'c7b4c05ec70b5ac7fd8c1baceaca05ec'].map(h => CDN + h + '.jpg');
 const OFFRES = [
   { id: 'marbella-3', titre: '2 pièces + 1 offerte', sous: 'Trois pièces pour le prix de deux', now: 259, old: 477, qty: 3, best: true },
+  { id: 'marbella-2', titre: '2 pièces', sous: 'Deux leggings, deux couleurs au choix', now: 200, old: 318, qty: 2 },
   { id: 'marbella-1', titre: '1 pièce', sous: 'Le legging du quotidien', now: 159, old: null, qty: 1 }
 ];
 const TAILLES = [['S', '60-66', '86-92', 'Ajusté', 86, 92], ['M', '66-72', '92-98', 'Confort', 92, 98], ['L', '72-80', '98-106', 'Confort', 98, 106], ['XL', '80-88', '106-114', 'Ample', 106, 114], ['XXL', '88-96', '114-122', 'Ample', 114, 122], ['3XL', '96-106', '122-132', 'Très confort', 122, 132]];
@@ -417,8 +418,9 @@ function rendre() {
   $('#offres').innerHTML = OFFRES.map((x, i) => '<button type="button" class="offre' + (i === st.offre ? ' on' : '') + '" data-o="' + i + '">' + (x.best ? '<span class="ruban">MEILLEURE OFFRE</span>' : '') + '<span class="rad"></span><span class="x"><b>' + x.titre + '</b><span>' + x.sous + '</span></span><span class="p"><b>' + x.now + ' DH</b>' + (x.old ? '<s>' + x.old + ' DH</s>' : '') + '</span></button>').join('');
   $('#tailles').innerHTML = TAILLES.map(t => '<button type="button" class="' + (t[0] === st.taille ? 'on' : '') + '" data-t="' + t[0] + '">' + t[0] + '</button>').join('');
   $('#couleurs').innerHTML = COULEURS.map((c, i) => '<button type="button" class="coul' + (i === st.coul ? ' on' : '') + '" data-c="' + i + '" aria-label="' + c.n + '"><i style="background:' + c.h + '"></i></button>').join('');
-    $('#pieces').innerHTML = [0, 1, 2].map(k => '<div class="piece"><span>Pièce ' + (k + 1) + (k === 2 ? ' 🎁' : '') + '</span><div class="pastilles">' + COULEURS.map((c, i) => '<button type="button" class="' + (i === st.pieces[k] ? 'on' : '') + '" data-pk="' + k + '" data-pc="' + i + '" aria-label="' + c.n + '"><i style="background:' + c.h + '"></i></button>').join('') + '</div></div>').join('');
-  $('#bloc-coul1').classList.toggle('cache', o.qty === 3); $('#bloc-coul3').classList.toggle('cache', o.qty !== 3);
+    $('#nb-p').textContent = '3. Couleurs de vos ' + o.qty + ' pièces';
+  $('#pieces').innerHTML = [0, 1, 2].slice(0, o.qty).map(k => '<div class="piece"><span>Pièce ' + (k + 1) + (k === 2 ? ' 🎁' : '') + '</span><div class="pastilles">' + COULEURS.map((c, i) => '<button type="button" class="' + (i === st.pieces[k] ? 'on' : '') + '" data-pk="' + k + '" data-pc="' + i + '" aria-label="' + c.n + '"><i style="background:' + c.h + '"></i></button>').join('') + '</div></div>').join('');
+  $('#bloc-coul1').classList.toggle('cache', o.qty > 1); $('#bloc-coul3').classList.toggle('cache', o.qty === 1);
   const p = o.now + ' DH';
   $('#p-now').textContent = p; $('#r-tot').textContent = p; $('#go-p').textContent = p; $('#b-p').textContent = p; $('#b-o').textContent = o.titre + ' · taille ' + st.taille;
   $('#p-old').textContent = o.old ? o.old + ' DH' : ''; $('#p-eco').textContent = o.old ? 'Vous économisez ' + (o.old - o.now) + ' DH' : 'Livraison partout au Maroc';
@@ -461,11 +463,11 @@ $('#form').addEventListener('submit', async ev => {
   for (const k of ['nom', 'tel', 'ville']) { $('#e-' + k).textContent = err[k]; $('#f-' + k).classList.toggle('err', !!err[k]); }
   if (err.nom || err.tel || err.ville) { $('#f-' + (err.nom ? 'nom' : err.tel ? 'tel' : 'ville')).focus(); return; }
   const o = OFFRES[st.offre];
-  const couleurs = o.qty === 3 ? st.pieces.map(i => COULEURS[i].n).join(' + ') : COULEURS[st.coul].n;
+  const couleurs = o.qty > 1 ? st.pieces.slice(0, o.qty).map(i => COULEURS[i].n).join(' + ') : COULEURS[st.coul].n;
   const items = 'Legging Marbella — Taille ' + st.taille + ' — Couleur ' + couleurs + ' — ' + o.titre;
   st.envoi = true; const b = $('#f-go'); b.disabled = true; b.textContent = 'Envoi en cours…'; $('#e-go').textContent = '';
   try {
-    const r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nom, phone: tel, address: adr ? ville + ' - ' + adr : ville, items, total: o.now + ' درهم', notes: o.qty === 3 ? 'Couleurs : ' + couleurs : '' }) });
+    const r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nom, phone: tel, address: adr ? ville + ' - ' + adr : ville, items, total: o.now + ' درهم', notes: o.qty > 1 ? 'Couleurs : ' + couleurs : '' }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error();
     try { fbq('track', 'Purchase', { value: o.now, currency: 'MAD', content_ids: [o.id], content_type: 'product', num_items: o.qty }, { eventID: d.orderId || undefined }); ttq.track('CompletePayment', { value: o.now, currency: 'MAD', content_id: o.id, quantity: o.qty }); } catch (e) {}
