@@ -390,7 +390,7 @@ function aller(v) {
   st.vue = v;
   document.querySelectorAll('.vue').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'chat' && !$('#chatf')) $('#v-chat').innerHTML = '<iframe id="chatf" src="../crm-v2/?chat=1" title="Discussion d’équipe"></iframe>';
+  if (v === 'chat' && !$('#chatf')) $('#v-chat').innerHTML = '<iframe id="chatf" src="../crm-v2/?chat=1&amp;v=3" title="Discussion d’équipe"></iframe>';
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) aller(b.dataset.v); });

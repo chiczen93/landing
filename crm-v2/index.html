@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F5F4F1">
 <script>try{var _t=localStorage.getItem("zena2_theme")||"light";document.documentElement.setAttribute("data-theme",_t);var _m=document.querySelector('meta[name=theme-color]');if(_m)_m.setAttribute("content",_t==="dark"?"#121317":"#F5F4F1");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
+<script>if(/[?&]chat=1/.test(location.search))document.documentElement.classList.add("chat-seul");</script>
 <title>Zena CRM</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -563,6 +564,12 @@
   .tab { padding: 8px 14px; font-size: 13px; }
   .tab-group { font-size: 11px; letter-spacing: .04em; text-transform: none; font-weight: 600; }
   .card { border-radius: 16px; padding: 14px 16px; box-shadow: none; }
+
+  /* Mode « chat seul » (ouvert depuis l'onglet Chat de l'application Zena) */
+  html.chat-seul #v-app { visibility: hidden; }
+  html.chat-seul #v-app .chat, html.chat-seul #chat { visibility: visible; }
+  html.chat-seul .chat { z-index: 9999; }
+  html.chat-seul #fab-chat, html.chat-seul .fab, html.chat-seul .bandeau-nl { display: none !important; }
 </style>
 </head>
 <body>
@@ -968,7 +975,8 @@ async function chargerChat() {
 }
 function heureCourte(q) { const d = new Date(q); const auj = new Date().toDateString() === d.toDateString(); return auj ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }); }
 function ouvrirChat(conv, ref) { chat.ouvert = true; chat.conv = conv || null; if (ref !== undefined) chat.ref = ref; $('#chat').hidden = false; document.body.style.overflow = 'hidden'; rendreChat(); ajusterChat(); chargerChat(); }
-function fermerChat() { if (enreg) try { enreg.stop(); } catch (e) {} chat.ouvert = false; chat.ref = ''; $('#chat').hidden = true; document.body.style.overflow = ''; majBandeauNL(); }
+function fermerChat() { if (document.documentElement.classList.contains('chat-seul')) { if (enreg) try { enreg.stop(); } catch (e) {} chat.conv = null; chat.ref = ''; rendreChat(); return; }
+   if (enreg) try { enreg.stop(); } catch (e) {} chat.ouvert = false; chat.ref = ''; $('#chat').hidden = true; document.body.style.overflow = ''; majBandeauNL(); }
 function rendreChat() {
   const box = $('#chat');
   const refBox = chat.ref ? el('div', { class: 'chat-ref' }, el('span', { text: '📦 ' + chat.ref }), el('button', { class: 'x', text: '×', onclick: () => { chat.ref = ''; rendreChat(); } })) : null;

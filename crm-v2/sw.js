@@ -1,6 +1,6 @@
 // Zena CRM – service worker : installable, ouverture rapide (l'appli est servie depuis le cache puis mise à jour en arrière-plan)
 // Les données (webhooks n8n) ne sont JAMAIS mises en cache : seules les pages / icônes / sons de ce dossier le sont.
-const CACHE = 'zena-crm-nouvelle-v1';
+const CACHE = 'zena-crm-nouvelle-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
