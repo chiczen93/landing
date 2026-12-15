@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://horizons-cdn.hostinger.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" as="image" href="https://horizons-cdn.hostinger.com/1d3ed22c-1315-43ea-84c7-48d08b42b9ca/66b418c0252e0d515181e738d3d8f579.jpg" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#1c1b19;--ink2:#4a4741;--muted:#7a756d;--line:#e8e3da;--cream:#f7f3ec;--sable:#efe8dc;--taupe:#9a8b7c;--accent:#b5562f;--accent2:#9a4524;--ok:#2f7a4f;--okb:#e8f3ec;--r:14px}
 *{box-sizing:border-box}
@@ -115,6 +116,11 @@ html,body{overflow-x:hidden}
 .confiance span{font-size:12.5px;color:var(--muted)}
 .confiance svg{margin:0 auto 6px;color:var(--accent)}
 @media(max-width:760px){.confiance .wrap{grid-template-columns:repeat(2,1fr)}.confiance .wrap>div:last-child{grid-column:1/-1}}
+.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto}
+.vid{position:relative;border-radius:16px;overflow:hidden;background:var(--sable);aspect-ratio:9/16}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vid .son{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:28px;border:0;background:rgba(255,255,255,.85);font-size:20px;display:flex;align-items:center;justify-content:center}
+.vid.joue .son{display:none}
 /* sections */
 .probleme{background:var(--ink);color:#efe9df}
 .probleme h2{color:#fff}
@@ -215,7 +221,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
 
 <section class="hero"><div class="wrap">
   <div class="galerie">
-    <div class="main"><img id="g-img" src="" alt="Legging Marbella" fetchpriority="high"><span class="tag">2 + 1 offerte</span>
+    <div class="main"><img id="g-img" src="https://horizons-cdn.hostinger.com/1d3ed22c-1315-43ea-84c7-48d08b42b9ca/66b418c0252e0d515181e738d3d8f579.jpg" alt="Legging Marbella" fetchpriority="high" decoding="async" width="600" height="750"><span class="tag">2 + 1 offerte</span>
       <button class="nav-g prev" aria-label="Photo précédente"><svg width="20" height="20"><use href="#i-l"/></svg></button>
       <button class="nav-g next" aria-label="Photo suivante"><svg width="20" height="20"><use href="#i-r"/></svg></button></div>
     <div class="vignettes" id="vign"></div>
@@ -263,6 +269,15 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
   <div><svg width="24" height="24"><use href="#i-phone"/></svg><b>Confirmation</b><span>par téléphone</span></div>
   <div><svg width="24" height="24"><use href="#i-swap"/></svg><b>Échange de taille</b><span>si la coupe ne convient pas</span></div>
   <div><svg width="24" height="24"><use href="#i-chat"/></svg><b>Service client 7/7</b><span>sur WhatsApp</span></div>
+</div></section>
+
+<section class="sec" id="videos"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">En vidéo</span><h2>Voyez-le porté, en mouvement</h2><p>La maille côtelée, la taille haute et la tenue, filmées au quotidien.</p></div>
+  <div class="videos">
+    <div class="vid"><video muted loop playsinline preload="none" poster="v/poster1.jpg" data-src="v/video1.mp4" width="540" height="960"></video><button class="son" aria-label="Lecture">▶</button></div>
+    <div class="vid"><video muted loop playsinline preload="none" poster="v/poster2.jpg" data-src="v/video2.mp4" width="540" height="960"></video><button class="son" aria-label="Lecture">▶</button></div>
+  </div>
+  <div style="text-align:center;margin-top:22px"><a class="btn" href="#commander">Je commande — 259 DH</a></div>
 </div></section>
 
 <section class="sec probleme"><div class="wrap">
@@ -380,16 +395,20 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // galerie
 function voirImg(i) {
   st.img = (i + IMGS.length) % IMGS.length;
-  const im = $('#g-img'); im.style.opacity = .3; im.src = IMGS[st.img]; im.onload = () => im.style.opacity = 1;
+  const im = $('#g-img'); if (im.src !== IMGS[st.img]) { im.style.opacity = .3; im.onload = () => im.style.opacity = 1; im.src = IMGS[st.img]; }
+  [st.img + 1, st.img - 1].forEach(k => { const x = new Image(); x.src = IMGS[(k + IMGS.length) % IMGS.length]; });
   document.querySelectorAll('#vign button').forEach((b, k) => b.classList.toggle('on', k === st.img));
 }
-$('#vign').innerHTML = IMGS.map((u, i) => '<button aria-label="Photo ' + (i + 1) + '"><img src="' + u + '" alt="" loading="lazy"></button>').join('');
+$('#vign').innerHTML = IMGS.map((u, i) => '<button aria-label="Photo ' + (i + 1) + '"><img data-src="' + u + '" alt="" decoding="async"></button>').join('');
+const chargerVign = () => document.querySelectorAll('#vign img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+if (document.readyState === 'complete') setTimeout(chargerVign, 300); else addEventListener('load', () => setTimeout(chargerVign, 300));
+['touchstart','scroll','mousemove'].forEach(ev => addEventListener(ev, chargerVign, { once: true, passive: true }));
 $('#vign').onclick = e => { const b = e.target.closest('button'); if (b) voirImg([...b.parentNode.children].indexOf(b)); };
 $('.prev').onclick = () => voirImg(st.img - 1); $('.next').onclick = () => voirImg(st.img + 1);
 let x0 = null; const main = $('.galerie .main');
 main.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
 main.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) voirImg(st.img + (d < 0 ? 1 : -1)); x0 = null; });
-voirImg(0);
+st.img = 0; document.querySelector('#vign button').classList.add('on');
 $('#photos').innerHTML = PHOTOS.map(u => '<img src="' + u + '" alt="Legging Marbella porté" loading="lazy">').join('');
 
 // offres, tailles, couleurs
@@ -457,6 +476,9 @@ $('#form').addEventListener('submit', async ev => {
     $('#e-go').textContent = 'Une erreur est survenue. Réessayez, ou commandez sur WhatsApp.';
   } finally { st.envoi = false; b.disabled = false; b.innerHTML = 'Commander maintenant — <span id="go-p">' + OFFRES[st.offre].now + ' DH</span>'; }
 });
+// vidéos : chargées seulement quand elles sont visibles
+const vio = new IntersectionObserver(es => es.forEach(x => { const v = x.target; if (x.isIntersecting) { if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute('data-src'); } v.play().then(() => v.parentNode.classList.add('joue')).catch(() => {}); } else v.pause(); }), { rootMargin: '200px 0px' });
+document.querySelectorAll('.vid video').forEach(v => { vio.observe(v); v.parentNode.querySelector('.son').onclick = () => { if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute('data-src'); } v.play().then(() => v.parentNode.classList.add('joue')); }; });
 $('#m-ok').onclick = () => $('#merci').classList.add('cache');
 </script>
 </body>
