@@ -268,7 +268,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
   <div><svg width="24" height="24"><use href="#i-cash"/></svg><b>Paiement à la livraison</b><span>rien à payer avant</span></div>
   <div><svg width="24" height="24"><use href="#i-phone"/></svg><b>Confirmation</b><span>par téléphone</span></div>
   <div><svg width="24" height="24"><use href="#i-swap"/></svg><b>Échange de taille</b><span>si la coupe ne convient pas</span></div>
-  <div><svg width="24" height="24"><use href="#i-chat"/></svg><b>Service client 7/7</b><span>sur WhatsApp</span></div>
+  <div><svg width="24" height="24"><use href="#i-chat"/></svg><b>Service client 7/7</b><span>à votre écoute</span></div>
 </div></section>
 
 <section class="sec" id="videos"><div class="wrap">
@@ -337,14 +337,8 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
     <div class="calc"><b>Calculez votre taille</b>
       <input class="champ" id="c-hanches" type="number" inputmode="numeric" placeholder="Votre tour de hanches en cm">
       <div class="res" id="c-res">Entrez votre tour de hanches pour voir la taille conseillée.</div>
-      <a class="btn" style="margin-top:12px;background:#25d366" href="https://wa.me/212772983583?text=Bonjour%2C%20j%E2%80%99ai%20une%20question%20sur%20la%20taille%20du%20legging%20Marbella" target="_blank" rel="noopener">Une question ? WhatsApp</a>
     </div>
   </div>
-</div></section>
-
-<section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Avis</span><h2>Ce qu’en disent nos clientes</h2></div>
-  <div class="avis-vide">Les avis de vos vraies clientes apparaîtront ici (captures WhatsApp ou photos reçues).</div>
 </div></section>
 
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
@@ -353,7 +347,7 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
   <details><summary>Quels sont les délais de livraison ?</summary><p>Livraison partout au Maroc, en général sous 24 à 72 heures selon la ville. Un agent vous appelle pour confirmer la commande.</p></details>
   <details><summary>Comment choisir ma taille ?</summary><p>Tailles S, M, L, XL, XXL et 3XL. Reportez-vous au tour de taille et de hanches. Entre deux tailles, prenez la plus grande.</p></details>
   <details><summary>Puis-je mélanger les couleurs ?</summary><p>Oui. Dans les offres 2 pièces et 2 + 1, choisissez la couleur de chaque pièce dans le formulaire.</p></details>
-  <details><summary>Et si la taille ne convient pas ?</summary><p>Contactez-nous sur WhatsApp : nous organisons l’échange de taille.</p></details>
+  <details><summary>Et si la taille ne convient pas ?</summary><p>Signalez-le à l’agent qui vous appelle ou au livreur : nous organisons l’échange de taille.</p></details>
   <details><summary>Comment entretenir le legging ?</summary><p>Lavage à 30°, programme doux, à l’envers. Évitez le sèche-linge à haute température pour préserver la maille et la teinte.</p></details>
 </div></section>
 
@@ -367,7 +361,6 @@ ttq.load('D7BCPGJC77U8CCU0I4N0');ttq.page();}(window,document,'ttq');
 <footer>© 2026 Marbella · Paiement à la livraison · Livraison partout au Maroc</footer>
 
 <div class="barre" id="barre"><div class="x"><b id="b-p">259 DH</b><span id="b-o">2 pièces + 1 offerte</span></div><a class="btn" href="#commander">Commander</a></div>
-<a class="wa" href="https://wa.me/212772983583?text=Bonjour%2C%20je%20suis%20int%C3%A9ress%C3%A9e%20par%20le%20legging%20Marbella" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><svg width="26" height="26"><use href="#i-chat"/></svg></a>
 
 <div class="merci cache" id="merci"><div class="box">
   <div class="ok"><svg width="30" height="30"><use href="#i-check"/></svg></div>
@@ -475,7 +468,7 @@ $('#form').addEventListener('submit', async ev => {
     $('#merci').classList.remove('cache');
     $('#form').reset();
   } catch (e) {
-    $('#e-go').textContent = 'Une erreur est survenue. Réessayez, ou commandez sur WhatsApp.';
+    $('#e-go').textContent = 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
   } finally { st.envoi = false; b.disabled = false; b.innerHTML = 'Commander maintenant — <span id="go-p">' + OFFRES[st.offre].now + ' DH</span>'; }
 });
 // vidéos : chargées seulement quand elles sont visibles
