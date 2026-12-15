@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ZenaTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/blanc</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/violet</item>
+    </style>
+    <color name="fond">#F5F4F1</color>
+    <color name="blanc">#FFFFFF</color>
+    <color name="violet">#5B4BDB</color>
+</resources>
