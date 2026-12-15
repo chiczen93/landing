@@ -390,7 +390,7 @@ function aller(v) {
   st.vue = v;
   document.querySelectorAll('.vue').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'chat' && !$('#chatf')) $('#v-chat').innerHTML = '<iframe id="chatf" src="../crm-v2/?chat=1&amp;v=3" title="Discussion d’équipe"></iframe>';
+  if (v === 'chat') { location.href = '../chat/?v=4'; return; }
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) aller(b.dataset.v); });
@@ -509,6 +509,17 @@ function feuilleMotifs(o, type) {
     } catch (e) { toast(e.message, true); go.disabled = false; go.textContent = C.b; }
   };
 }
+
+// ---------- mise à jour automatique (sans retélécharger l'APK) ----------
+const APP_VERSION = '202612152058';
+async function verifierVersion() {
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.text()).trim();
+    if (v && v !== APP_VERSION && !st.sess && !document.querySelector('.voile')) location.replace(location.pathname + '?v=' + v);
+  } catch (e) {}
+}
+verifierVersion(); setInterval(verifierVersion, 60000);
 
 // ---------- démarrage ----------
 const pin0 = store.get('crm_pin');
