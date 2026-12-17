@@ -457,7 +457,7 @@ $('#form').addEventListener('submit', async ev => {
   if (err.nom || err.tel || err.ville) { $('#f-' + (err.nom ? 'nom' : err.tel ? 'tel' : 'ville')).focus(); return; }
   const o = OFFRES[st.offre];
   const couleurs = o.qty > 1 ? st.pieces.slice(0, o.qty).map(i => COULEURS[i].n).join(' + ') : COULEURS[st.coul].n;
-  const items = 'Legging Marbella — Taille ' + st.taille + ' — Couleur ' + couleurs + ' — ' + o.titre;
+  const items = 'Legging Marbella/' + st.taille + '/' + couleurs + '/' + o.qty + 'ps';
   st.envoi = true; const b = $('#f-go'); b.disabled = true; b.textContent = 'Envoi en cours…'; $('#e-go').textContent = '';
   try {
     const r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nom, phone: tel, address: adr ? ville + ' - ' + adr : ville, items, total: o.now + ' درهم', notes: o.qty > 1 ? 'Couleurs : ' + couleurs : '' }) });
