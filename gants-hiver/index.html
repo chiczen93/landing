@@ -123,6 +123,9 @@ form h2{font-size:23px;margin-bottom:4px}
 .pair label span{display:block;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s}
 .pair input:checked+span{outline-color:var(--rose)}
 .pair input:focus-visible+span{outline-color:var(--ink)}
+.pair input:disabled+span{opacity:.28;cursor:not-allowed;background-image:linear-gradient(135deg,transparent 46%,#86716a 46%,#86716a 54%,transparent 54%)!important}
+.pair label:has(input:disabled){cursor:not-allowed}
+.pnote{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
 .pair em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink);margin-left:auto}
 .field{margin-top:12px}
 .field label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
@@ -240,6 +243,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
 
       <span class="lbl">Choisissez vos couleurs</span>
       <div class="pairs" id="pairs"></div>
+      <p class="pnote" id="pnote">Chaque paire dans une couleur différente.</p>
 
       <div class="field"><label for="nom">Nom complet</label><input id="nom" name="nom" autocomplete="name" placeholder="Ex. : Salma Bennani"><span class="err" data-for="nom"></span></div>
       <div class="field"><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78"><span class="err" data-for="telephone"></span></div>
@@ -367,8 +371,16 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
   var defauts = ['Rose', 'Beige', 'Noir', 'Blanc', 'Rose'], choix = defauts.slice();
   var pairs = document.getElementById('pairs');
   function offre() { return P.offres[Number((f.querySelector('input[name=offre]:checked') || {}).value || 0)]; }
+  function normaliser(n) {
+    var vus = [], ids = P.couleurs.map(function (c) { return c.id; });
+    for (var i = 0; i < Math.min(n, ids.length); i++) {
+      if (vus.indexOf(choix[i]) >= 0) choix[i] = ids.filter(function (c) { return vus.indexOf(c) < 0 && choix.slice(i + 1, n).indexOf(c) < 0; })[0] || ids.filter(function (c) { return vus.indexOf(c) < 0; })[0];
+      vus.push(choix[i]);
+    }
+  }
   function dessinerPaires() {
     var n = offre().qty, html = '';
+    normaliser(n);
     for (var i = 0; i < n; i++) {
       html += '<div class="pair"><b>Paire ' + (i + 1) + '</b><div class="sw" role="radiogroup" aria-label="Couleur de la paire ' + (i + 1) + '">' +
         P.couleurs.map(function (c) {
@@ -376,10 +388,34 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
         }).join('') + '</div><em id="cn' + i + '">' + choix[i] + '</em></div>';
     }
     pairs.innerHTML = html;
+    bloquer();
+  }
+  /* Couleurs différentes : une couleur prise par une paire est bloquée pour les autres.
+     Lot de 5 (4 couleurs) : la 5e paire peut répéter une couleur une fois les 4 couleurs prises. */
+  function permis(i, c, n) {
+    var autres = choix.slice(0, n).filter(function (x, j) { return j !== i; });
+    if (autres.indexOf(c) < 0) return true;
+    if (n <= P.couleurs.length) return false;
+    var distinct = autres.filter(function (x, k, a) { return a.indexOf(x) === k; }).length;
+    var fois = autres.filter(function (x) { return x === c; }).length;
+    return distinct >= P.couleurs.length && fois < 2;
+  }
+  function bloquer() {
+    var n = offre().qty;
+    for (var i = 0; i < n; i++) {
+      [].forEach.call(pairs.querySelectorAll('input[name=c' + i + ']'), function (inp) {
+        var ok = permis(i, inp.value, n); inp.disabled = !ok && !inp.checked;
+        inp.parentNode.title = inp.disabled ? inp.value + ' (déjà choisie)' : inp.value;
+      });
+    }
+    document.getElementById('pnote').textContent = n > P.couleurs.length
+      ? 'Les 4 premières paires sont de couleurs différentes ; la 5e peut reprendre une couleur.'
+      : 'Chaque paire dans une couleur différente.';
   }
   pairs.addEventListener('change', function (e) {
     var m = /^c(\d+)$/.exec(e.target.name); if (!m) return;
     choix[+m[1]] = e.target.value; document.getElementById('cn' + m[1]).textContent = e.target.value;
+    bloquer();
   });
   function maj() { document.getElementById('btnPrix').textContent = offre().prix; }
   f.addEventListener('change', function (e) { if (e.target.name === 'offre') { dessinerPaires(); maj(); } });
