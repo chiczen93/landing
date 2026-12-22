@@ -249,7 +249,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
 
       <span class="lbl">Choisissez vos couleurs</span>
       <div class="pairs" id="pairs"></div>
-      <p class="pnote" id="pnote">Chaque paire dans une couleur différente.</p>
+      <p class="pnote" id="pnote">Vous pouvez prendre plusieurs paires de la même couleur.</p>
 
       <div class="field"><label for="nom">Nom complet</label><input id="nom" name="nom" autocomplete="name" placeholder="Ex. : Salma Bennani"><span class="err" data-for="nom"></span></div>
       <div class="field"><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel"><span class="err" data-for="telephone"></span></div>
@@ -396,7 +396,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
   }
   function dessinerPaires() {
     var n = offre().qty, html = '';
-    normaliser(n);
     for (var i = 0; i < n; i++) {
       html += '<div class="pair"><b>Paire ' + (i + 1) + '</b><div class="sw" role="radiogroup" aria-label="Couleur de la paire ' + (i + 1) + '">' +
         P.couleurs.map(function (c) {
@@ -409,6 +408,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
   /* Couleurs différentes : une couleur prise par une paire est bloquée pour les autres.
      Lot de 5 (4 couleurs) : la 5e paire peut répéter une couleur une fois les 4 couleurs prises. */
   function permis(i, c, n) {
+    return true; /* couleurs libres : une couleur peut se répéter */
     var autres = choix.slice(0, n).filter(function (x, j) { return j !== i; });
     if (autres.indexOf(c) < 0) return true;
     if (n <= P.couleurs.length) return false;
@@ -424,9 +424,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 90px;b
         inp.parentNode.title = inp.disabled ? inp.value + ' (déjà choisie)' : inp.value;
       });
     }
-    document.getElementById('pnote').textContent = n > P.couleurs.length
-      ? 'Les 4 premières paires sont de couleurs différentes ; la 5e peut reprendre une couleur.'
-      : 'Chaque paire dans une couleur différente.';
+    document.getElementById('pnote').textContent = 'Vous pouvez prendre plusieurs paires de la même couleur.';
   }
   pairs.addEventListener('change', function (e) {
     var m = /^c(\d+)$/.exec(e.target.name); if (!m) return;
