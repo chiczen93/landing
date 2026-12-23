@@ -476,5 +476,6 @@ const vio = new IntersectionObserver(es => es.forEach(x => { const v = x.target;
 document.querySelectorAll('.vid video').forEach(v => { vio.observe(v); v.parentNode.querySelector('.son').onclick = () => { if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute('data-src'); } v.play().then(() => v.parentNode.classList.add('joue')); }; });
 $('#m-ok').onclick = () => $('#merci').classList.add('cache');
 </script>
+<script>window.PRODUIT_BLOC = "Legging Marbella";</script><script src="../bloc7.js" defer></script>
 </body>
 </html>
