@@ -6,7 +6,7 @@
   var f = document.querySelector('input[name="telephone"]') || document.getElementById('f-tel');
   if (!f) return;
   var form = f.form;
-  var produit = window.PRODUIT_BLOC || (typeof P !== 'undefined' && P && P.produit) || '';
+  var produit = window.PRODUIT_BLOC || (typeof P !== 'undefined' && P && P.produit) || (window.PAGE && window.PAGE.produit) || '';
   if (!produit) return;
   var box = document.createElement('div');
   box.setAttribute('role', 'alert');
