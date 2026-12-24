@@ -193,7 +193,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px
     <figure><img src="img/b6.webp" alt="بوكسر وردي فاتح ملبوس من اللور" loading="lazy"></figure>
     <figure><img src="img/b2.webp" alt="ثلاثة بوكسرات: كحل، سماوي ووردي" loading="lazy"></figure>
   </div>
-  <p class="hint">← سحبي باش تشوفي الصور كاملين</p>
+  <p class="hint">الصور كيدوزو بوحدهم · ولا سحبي بالصبع</p>
 
   <section>
     <h2>علاش غادي يعجبك</h2>
@@ -348,6 +348,31 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { es.forEach(function (e) { sticky.classList.toggle('show', !e.isIntersecting); }); }).observe(f);
   }
+})();
+</script>
+<script>
+/* Galerie : défilement automatique toutes les 3 s, pause quand la cliente touche ou survole */
+(function () {
+  var strip = document.querySelector('.strip'); if (!strip) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var figs = [].slice.call(strip.querySelectorAll('figure')), visible = false, pause = 0;
+  function centre() {
+    var r = strip.getBoundingClientRect(), c = r.left + r.width / 2, best = 0, d = 1e9;
+    figs.forEach(function (f, i) { var q = f.getBoundingClientRect(), x = Math.abs(q.left + q.width / 2 - c); if (x < d) { d = x; best = i; } });
+    return best;
+  }
+  function aller(i) {
+    var r = strip.getBoundingClientRect(), q = figs[i].getBoundingClientRect();
+    strip.scrollBy({ left: (q.left + q.width / 2) - (r.left + r.width / 2), behavior: 'smooth' });
+  }
+  ['touchstart', 'pointerdown', 'wheel', 'mouseenter'].forEach(function (e) { strip.addEventListener(e, function () { pause = Date.now() + 6000; }, { passive: true }); });
+  strip.addEventListener('mouseleave', function () { pause = 0; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(strip); else visible = true;
+  setInterval(function () {
+    if (!visible || document.hidden || Date.now() < pause) return;
+    var fin = Math.abs(strip.scrollLeft) + strip.clientWidth >= strip.scrollWidth - 4;
+    var i = centre() + 1; aller(fin || i >= figs.length ? 0 : i);
+  }, 3000);
 })();
 </script>
 <script src="../bloc7.js" defer></script>
