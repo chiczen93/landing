@@ -42,11 +42,9 @@ a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 
 /* bande défilante */
-.ticker{background:var(--cocoa);color:#f6e9e2;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:500}
-.ticker div{display:inline-flex;gap:38px;padding:9px 0;animation:tick 26s linear infinite}
-.ticker span::before{content:"✦";margin-left:10px;color:var(--blush2)}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(50%)}}
-@media (prefers-reduced-motion:reduce){.ticker div{animation:none}}
+.ticker{background:var(--cocoa);color:#f6e9e2;font-size:13.5px;font-weight:500;text-align:center;padding:8px 12px}
+.ticker div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.ticker span::before{content:"✦";margin-left:7px;color:var(--blush2)}
 
 /* hero */
 .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:34px;align-items:center;padding:28px 0 18px}
@@ -110,7 +108,7 @@ h2{font-size:clamp(24px,3.8vw,32px);line-height:1.35;margin:0 0 8px;font-weight:
 .note{background:var(--blush);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:15px;color:var(--cocoa2)}
 
 /* formulaire */
-.order{background:#fff;border:1px solid var(--line);border-radius:30px;padding:26px 22px;box-shadow:0 30px 60px -40px rgba(51,35,29,.45);max-width:620px;margin:0 auto}
+.order{position:relative;background:#fff;border:1px solid var(--line);border-radius:30px;padding:26px 22px;box-shadow:0 30px 60px -40px rgba(51,35,29,.45);max-width:620px;margin:0 auto}
 .order h2{text-align:center}
 .order .sub{text-align:center}
 .lbl{font-weight:700;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -135,7 +133,7 @@ h2{font-size:clamp(24px,3.8vw,32px);line-height:1.35;margin:0 0 8px;font-weight:
 .field input[type=tel]{direction:ltr;text-align:right}
 .err{color:#b42318;font-size:14px;font-weight:600;min-height:0}
 .err:empty{display:none}
-.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.hp{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .order .cta{width:100%;margin-top:18px;font-size:19px}
 .reass{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}
 #errForm{text-align:center;margin-top:8px}
@@ -157,7 +155,7 @@ h2{font-size:clamp(24px,3.8vw,32px);line-height:1.35;margin:0 0 8px;font-weight:
 .faq p{margin:0 0 14px;color:var(--cocoa2)}
 
 footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px}
-.sticky{position:fixed;inset-inline:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(251,246,241,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s;z-index:20}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(251,246,241,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s;z-index:20}
 .sticky.show{transform:none}
 .sticky a{width:100%;max-width:620px;margin:0 auto;display:flex}
 </style>
@@ -165,8 +163,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px
 <body>
 
 <div class="ticker" aria-label="التوصيل فابور، الخلاص عند الاستلام، تبديل المقاس"><div>
-  <span>التوصيل فابور للمغرب كامل</span><span>الخلاص عند الاستلام</span><span>تبديل المقاس إلا ما جاش</span><span>قطن ناعم وكيتمطّط</span>
-  <span>التوصيل فابور للمغرب كامل</span><span>الخلاص عند الاستلام</span><span>تبديل المقاس إلا ما جاش</span><span>قطن ناعم وكيتمطّط</span>
+  <span>التوصيل فابور للمغرب كامل</span><span>الخلاص عند الاستلام</span><span>تبديل المقاس</span>
 </div></div>
 
 <main class="wrap">
@@ -191,9 +188,9 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px
 
   <div class="strip" aria-label="صور المنتوج">
     <figure><img src="img/b1.webp" alt="ثلاثة بوكسرات: رمادي، وردي فاتح وأبيض" loading="lazy"></figure>
-    <figure><img src="img/b6.webp" alt="بوكسر رمادي ملبوس، الحزام كيتمطّط" loading="lazy"></figure>
-    <figure><img src="img/b4.webp" alt="بوكسر أبيض ملبوس من اللور" loading="lazy"></figure>
-    <figure><img src="img/b5.webp" alt="بوكسر وردي فاتح ملبوس من اللور" loading="lazy"></figure>
+    <figure><img src="img/b4.webp" alt="بوكسر رمادي ملبوس، الحزام كيتمطّط" loading="lazy"></figure>
+    <figure><img src="img/b5.webp" alt="بوكسر أبيض ملبوس من اللور" loading="lazy"></figure>
+    <figure><img src="img/b6.webp" alt="بوكسر وردي فاتح ملبوس من اللور" loading="lazy"></figure>
     <figure><img src="img/b2.webp" alt="ثلاثة بوكسرات: كحل، سماوي ووردي" loading="lazy"></figure>
   </div>
   <p class="hint">← سحبي باش تشوفي الصور كاملين</p>
@@ -211,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0 96px
 
   <section>
     <div class="stretch">
-      <div class="pic"><img src="img/b6.webp" alt="الحزام كيتمطّط بسهولة" loading="lazy"></div>
+      <div class="pic"><img src="img/b4.webp" alt="الحزام كيتمطّط بسهولة" loading="lazy"></div>
       <div class="txt">
         <h2>كيتمطّط معاك، ما كيضغطش عليك</h2>
         <p>القماش فيه شوية ديال الإيلاستيك، كيتبع الجسم ويرجع لبلاصتو. لبسيه الصباح ونساي بلي لابساه حتى للعشية.</p>
