@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f1ea">
+<title>Zena Bénéfice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bénéfice">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Une seule appli, admin seulement : bénéfice réalisé jour par jour / semaine par semaine */
+  :root {
+    --bg: #f6f1ea; --panel: #ffffff; --ink: #2b1e24; --ink-2: #4a3a41; --muted: #7a6a70; --line: #e8dfd6; --line-2: #f0e9e1;
+    --brand: #0f7b55; --brand-soft: #e8f6f0; --bad: #c2362b; --warn: #b45309; --warn-soft: #fdf3e6;
+    --pos: #257de0; --neg: #ec4647; --mid: #d8d0c8;
+    --shadow: 0 1px 2px rgba(17,24,39,.04), 0 2px 8px rgba(17,24,39,.05);
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  body { min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 14px 40px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* connexion */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .login-box { width: 100%; max-width: 340px; background: var(--panel); border-radius: 20px; padding: 26px 22px; box-shadow: var(--shadow); text-align: center; }
+  .login-box img { width: 64px; height: 64px; border-radius: 16px; }
+  .login-box h1 { font-size: 20px; margin: 12px 0 4px; } .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .inp { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fbf7f2; color: var(--ink); }
+  .btn { width: 100%; margin-top: 10px; border: 0; border-radius: 12px; padding: 12px; font-weight: 800; background: var(--brand); color: #fff; cursor: pointer; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
+
+  /* en-tête */
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .top img { width: 34px; height: 34px; border-radius: 10px; }
+  .top h1 { font-size: 17px; margin: 0; flex: 1; } .top h1 small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .ib { border: 1px solid var(--line); background: var(--panel); border-radius: 11px; height: 36px; min-width: 36px; padding: 0 10px; cursor: pointer; font-size: 13px; font-weight: 700; }
+  .ib.tourne { animation: tour 1s linear infinite; } @keyframes tour { to { transform: rotate(360deg); } }
+
+  .card { background: var(--panel); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .hero-l { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .hero-v { font-size: 34px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -.5px; } .hero-v small { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .hero-s { font-size: 13px; color: var(--ink-2); }
+  .bar3 { display: flex; height: 8px; border-radius: 9px; overflow: hidden; gap: 2px; margin: 12px 0 6px; background: var(--panel); }
+  .bar3 i { display: block; height: 100%; }
+  .leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+  .leg span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tile { background: var(--panel); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
+  .tile b { display: block; font-size: 17px; } .tile span { font-size: 11.5px; color: var(--muted); }
+  .neg { color: var(--bad); }
+
+  .h2 { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; margin: 0 0 8px; }
+  .h2 em { font-style: normal; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 150px; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 6px 9px; font-size: 12px; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .1s; }
+  .tip b { display: block; font-size: 13.5px; }
+
+  .seg { display: flex; background: var(--line-2); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 700; padding: 8px; border-radius: 9px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: var(--panel); border-radius: 14px; padding: 11px 12px; margin-bottom: 7px; box-shadow: var(--shadow); cursor: pointer; }
+  .row .d { flex: 1; min-width: 0; } .row .d b { display: block; font-size: 14px; } .row .d span { font-size: 11.5px; color: var(--muted); }
+  .row .v { text-align: right; font-weight: 800; font-size: 15px; } .row .v span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); margin-left: 6px; vertical-align: 1px; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .alerte { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 9px 11px; font-size: 12.5px; line-height: 1.45; margin-bottom: 8px; }
+
+  /* feuille de détail */
+  .fond { position: fixed; inset: 0; background: rgba(20,12,16,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+  .sheet { width: 100%; max-width: 560px; max-height: 90%; overflow: auto; background: var(--panel); border-radius: 22px 22px 0 0; padding: 12px 16px calc(22px + env(safe-area-inset-bottom)); }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+  .sheet h3 { font-size: 15px; margin: 12px 0 6px; }
+  .l { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+  .l.t { font-weight: 800; border-bottom: 0; } .l span { color: var(--ink-2); }
+  .inl { display: flex; gap: 8px; } .inl .btn { width: auto; margin: 0; padding: 0 16px; }
+  .vide { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Zena Bénéfice — appli séparée du CRM (admin seulement).
+// Données : webhook n8n crm-benefice (lit la copie Backup des feuilles + dépenses Meta ; TikTok saisi ici en $).
+// Jour = jour d'envoi des colis. Bénéfice réalisé = colis de ce jour déjà livrés :
+// prix − achat − livraison 35 − agente 10, moins emballage + étiquette 5 DH par colis envoyé, moins la pub du jour.
+const URL_BEN = 'https://n8n.srv2034083.hstgr.cloud/webhook/crm-benefice';
+const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+};
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const dhs = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' DH';
+const sgn = n => (n < 0 ? '−' : n > 0 ? '+' : '') + dhs(Math.abs(n));
+const neg = n => n < 0 ? 'neg' : '';
+const jourL = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const semL = s => s.debut.slice(8, 10) + '/' + s.debut.slice(5, 7) + ' → ' + s.fin.slice(8, 10) + '/' + s.fin.slice(5, 7);
+const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+const S = { pin: store.get('ben_pin'), d: null, vu: 0, vue: store.get('ben_vue') || 'jour', charge: false, err: '' };
+try { const c = JSON.parse(store.get('ben_cache') || 'null'); if (c && c.d) { S.d = c.d; S.vu = c.vu; } } catch (e) {}
+
+async function appel(extra) {
+  const r = await fetch(URL_BEN, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify({ pin: S.pin, ...(extra || {}) }) }) });
+  const d = await r.json(); if (!d || !d.ok) throw new Error((d && d.erreur) || 'Erreur'); return d;
+}
+function garder(d) { S.d = d; S.vu = Date.now(); S.err = ''; store.set('ben_cache', JSON.stringify({ d, vu: S.vu })); }
+async function charger() {
+  if (S.charge) return; S.charge = true; rendre();
+  try { garder(await appel()); } catch (e) { S.err = String(e.message || e); }
+  S.charge = false; rendre();
+}
+
+// ---------- connexion ----------
+function ecranLogin(msg) {
+  const inp = el('input', { class: 'inp', type: 'password', inputmode: 'text', placeholder: 'Code administrateur', autocomplete: 'current-password' });
+  const err = el('div', { class: 'err', text: msg || '' });
+  const go = el('button', { class: 'btn', type: 'button', onclick: async () => {
+    const p = inp.value.trim(); if (!p) return;
+    go.disabled = true; err.textContent = 'Vérification… (quelques secondes)';
+    S.pin = p;
+    try { garder(await appel()); store.set('ben_pin', p); rendre(); }
+    catch (e) { S.pin = ''; err.textContent = /réservé|refus|^Erreur$/i.test(e.message) ? 'Code incorrect.' : '⚠️ ' + e.message; go.disabled = false; }
+  } }, 'Entrer');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
+  document.getElementById('app').replaceChildren(el('div', { class: 'login' }, el('div', { class: 'login-box' },
+    el('img', { src: 'icons/icon-192.png', alt: '' }), el('h1', { text: 'Zena Bénéfice' }), el('p', { text: 'Réservé à l’administration' }), inp, go, err)));
+  setTimeout(() => inp.focus(), 50);
+}
+
+// ---------- graphique : bénéfice par jour (barres, + bleu / − rouge) ----------
+function graphique(jours) {
+  const data = [...jours].slice(0, 21).reverse(); // du plus ancien au plus récent
+  const W = 520, H = 150, padT = 8, padB = 20;
+  const max = Math.max(1, ...data.map(j => Math.abs(j.benefice)));
+  const lo = Math.min(0, ...data.map(j => j.benefice)), hi = Math.max(0, ...data.map(j => j.benefice));
+  const y = v => padT + (hi - v) / ((hi - lo) || 1) * (H - padT - padB);
+  const bw = W / data.length, w = Math.max(4, bw - 4);
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Bénéfice réalisé par jour, 21 derniers jours' });
+  svg.append(svgEl('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: '#cfc5bb', 'stroke-width': 1 }));
+  const tip = el('div', { class: 'tip' });
+  const box = el('div', { class: 'chart' }, svg, tip);
+  data.forEach((j, i) => {
+    const x = i * bw + (bw - w) / 2, v = j.benefice, y0 = y(0), y1 = y(v);
+    const h = Math.max(1.5, Math.abs(y1 - y0)), top = v >= 0 ? y0 - h : y0;
+    const r = Math.min(4, w / 2, h);
+    // barre arrondie seulement du côté de la valeur
+    const d = v >= 0
+      ? `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${y0} Z`
+      : `M${x},${y0} V${top + h - r} Q${x},${top + h} ${x + r},${top + h} H${x + w - r} Q${x + w},${top + h} ${x + w},${top + h - r} V${y0} Z`;
+    const barre = svgEl('path', { d, fill: v >= 0 ? 'var(--pos)' : 'var(--neg)', opacity: j.enCours > j.livres ? .45 : 1 });
+    const zone = svgEl('rect', { x: i * bw, y: 0, width: bw, height: H, fill: 'transparent', tabindex: 0 });
+    const montre = () => {
+      barre.setAttribute('stroke', 'var(--ink)'); barre.setAttribute('stroke-width', 1.5);
+      tip.replaceChildren(el('b', { text: sgn(v) }), jourL(j.date) + ' · ' + j.livres + ' livrés');
+      const rect = svg.getBoundingClientRect(), px = (i + .5) * bw / W * rect.width;
+      tip.style.left = Math.min(rect.width - 60, Math.max(60, px)) + 'px'; tip.style.top = (Math.min(y0, top) / H * rect.height - 6) + 'px'; tip.style.opacity = 1;
+    };
+    const cache = () => { barre.removeAttribute('stroke'); tip.style.opacity = 0; };
+    zone.addEventListener('pointerenter', montre); zone.addEventListener('pointerleave', cache);
+    zone.addEventListener('focus', montre); zone.addEventListener('blur', cache);
+    zone.addEventListener('click', () => detail(j, false));
+    svg.append(barre, zone);
+    if (i % 7 === data.length % 7 || i === data.length - 1) {
+      const t = svgEl('text', { x: x + w / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7a6a70' }); t.textContent = j.date.slice(8, 10) + '/' + j.date.slice(5, 7); svg.append(t);
+    }
+  });
+  return box;
+}
+
+// ---------- écran principal ----------
+function rendre() {
+  if (!S.pin) return ecranLogin();
+  const app = document.getElementById('app');
+  const d = S.d;
+  const tete = el('div', { class: 'top' },
+    el('img', { src: 'icons/icon-192.png', alt: '' }),
+    el('h1', {}, 'Bénéfice réalisé', el('small', { text: S.charge ? 'Mise à jour…' : S.vu ? 'Mis à jour à ' + heure(S.vu) : '' })),
+    el('button', { class: 'ib' + (S.charge ? ' tourne' : ''), type: 'button', 'aria-label': 'Actualiser', onclick: charger, text: '↻' }),
+    el('button', { class: 'ib', type: 'button', onclick: reglages, text: '⚙︎' }));
+  if (!d) { app.replaceChildren(el('div', { class: 'wrap' }, tete, el('div', { class: 'vide', text: S.err ? '⚠️ ' + S.err : 'Chargement…' }))); return; }
+  const s0 = d.semaines[0] || {}, s1 = d.semaines[1], j0 = d.jours[0], j1 = d.jours[1];
+  const tot = s0.expedies || 1;
+  const hero = el('div', { class: 'card' },
+    el('div', { class: 'hero-l', text: 'Cette semaine · ' + semL(s0) }),
+    el('div', { class: 'hero-v num ' + neg(s0.benefice) }, sgn(s0.benefice).replace(' DH', ' '), el('small', { text: 'DH' })),
+    el('div', { class: 'hero-s', text: s0.livres + ' livrés sur ' + s0.expedies + ' colis envoyés · le chiffre monte au fur et à mesure des livraisons' }),
+    el('div', { class: 'bar3' },
+      el('i', { style: `width:${s0.livres / tot * 100}%;background:var(--brand)` }),
+      el('i', { style: `width:${s0.enCours / tot * 100}%;background:#e3b05c` }),
+      el('i', { style: `width:${s0.retours / tot * 100}%;background:var(--mid)` })),
+    el('div', { class: 'leg' },
+      el('span', { style: '--c:var(--brand)', text: 'Livrés ' + s0.livres }),
+      el('span', { style: '--c:#e3b05c', text: 'En route ' + s0.enCours }),
+      el('span', { style: '--c:var(--mid)', text: 'Retours ' + s0.retours })));
+  const tiles = el('div', { class: 'tiles' },
+    el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j0.benefice), text: sgn(j0.benefice) }), el('span', { text: "Aujourd'hui · " + j0.expedies + ' envoyés' })),
+    el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j1.benefice), text: sgn(j1.benefice) }), el('span', { text: 'Hier · ' + j1.livres + ' livrés' })),
+    s1 ? el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(s1.benefice), text: sgn(s1.benefice) }), el('span', { text: 'Semaine passée · ' + semL(s1) })) : null,
+    el('div', { class: 'tile' }, el('b', { class: 'num', text: dhs(s0.pub) }), el('span', { text: 'Pub cette semaine' + (s0.tiktokManque ? ' · TikTok manque' : '') })));
+  const graph = el('div', { class: 'card' }, el('div', { class: 'h2' }, 'Bénéfice par jour', el('em', { text: '21 jours' })), graphique(d.jours));
+  const seg = el('div', { class: 'seg' },
+    el('button', { type: 'button', 'aria-pressed': String(S.vue === 'jour'), onclick: () => { S.vue = 'jour'; store.set('ben_vue', 'jour'); rendre(); } }, 'Jour par jour'),
+    el('button', { type: 'button', 'aria-pressed': String(S.vue === 'sem'), onclick: () => { S.vue = 'sem'; store.set('ben_vue', 'sem'); rendre(); } }, 'Semaine par semaine'));
+  const lignes = S.vue === 'sem'
+    ? d.semaines.map(s => el('button', { class: 'row', type: 'button', onclick: () => detail(s, true) },
+        el('div', { class: 'd' }, el('b', {}, semL(s), s.courante ? el('span', { class: 'tag', text: 'en cours' }) : null), el('span', { text: s.livres + ' livrés / ' + s.expedies + ' · marge ' + dhs(s.marge) + ' · pub ' + dhs(s.pub) })),
+        el('div', { class: 'v num ' + neg(s.benefice) }, sgn(s.benefice), s.tiktokManque ? el('span', { text: 'TikTok ' + s.tiktokManque + ' j manquants' }) : null)))
+    : d.jours.slice(0, 21).map(j => el('button', { class: 'row', type: 'button', onclick: () => detail(j, false) },
+        el('div', { class: 'd' }, el('b', {}, jourL(j.date), j.tiktokSaisi ? null : el('span', { class: 'tag', text: 'TikTok ?' })), el('span', { text: j.livres + ' livrés / ' + j.expedies + ' · ' + j.enCours + ' en route · pub ' + dhs(j.pub) })),
+        el('div', { class: 'v num ' + neg(j.benefice) }, sgn(j.benefice))));
+  const alertes = [];
+  if ((d.erreursMeta || []).length) alertes.push('Pub Meta pas lue pour ' + d.erreursMeta.length + ' compte(s) : ' + d.erreursMeta.map(x => x.split(' : ')[0]).join(', ') + '. Leur pub n’est pas comptée, donc le bénéfice affiché est trop haut.');
+  if ((d.manquants || []).length) alertes.push('Prix d’achat inconnu (compté 0 DH) : ' + d.manquants.slice(0, 5).map(m => m.nom.split(' — ')[0] + ' (' + m.n + ')').join(', ') + '.');
+  app.replaceChildren(el('div', { class: 'wrap' }, tete,
+    S.err ? el('div', { class: 'alerte', text: '⚠️ ' + S.err }) : null,
+    hero, tiles, graph, seg, ...lignes,
+    el('div', { style: 'height:6px' }),
+    ...alertes.map(a => el('div', { class: 'alerte', text: '⚠️ ' + a })),
+    el('div', { class: 'note', text: 'Calcul : prix des colis livrés − prix d’achat − livraison ' + d.regles.livraison + ' DH − agente ' + d.regles.agente + ' DH par livré − emballage + étiquette ' + d.regles.emballage + ' DH par colis envoyé − pub Meta et TikTok (1 $ = ' + d.taux + ' DH). Les retours ne paient pas de livraison.' })));
+}
+
+// ---------- détail d'un jour / d'une semaine + saisie TikTok ----------
+function detail(x, sem) {
+  const fond = el('div', { class: 'fond', onclick: e => { if (e.target === fond) fond.remove(); } });
+  const L = (k, v, c) => el('div', { class: 'l' + (c ? ' ' + c : '') }, el('span', { text: k }), el('b', { class: 'num', text: v }));
+  const champ = el('input', { class: 'inp', type: 'number', step: '0.01', min: '0', inputmode: 'decimal', placeholder: 'ex. 85.40', value: x.tiktokSaisi ? String(x.tiktokUsd) : '' });
+  const msg = el('div', { class: 'err' });
+  const btn = el('button', { class: 'btn', type: 'button', onclick: async () => {
+    btn.disabled = true; msg.textContent = 'Enregistrement…';
+    try { garder(await appel({ action: 'tiktok', date: x.date, usd: champ.value.trim() })); rendre(); fond.remove(); }
+    catch (e) { msg.textContent = '⚠️ ' + (e.message || e); btn.disabled = false; }
+  } }, 'Enregistrer');
+  fond.append(el('div', { class: 'sheet' }, el('div', { class: 'grab' }),
+    el('h3', { text: sem ? 'Semaine ' + semL(x) : jourL(x.date) }),
+    L('Colis envoyés', String(x.expedies)), L('Livrés', String(x.livres)), L('Retours / refusés', String(x.retours)), L('Encore en route', String(x.enCours)),
+    el('h3', { text: 'Calcul' }),
+    L('Chiffre d’affaires (livrés)', dhs(x.ca)), L('− Prix d’achat', dhs(x.achat)), L('− Livraison (35 DH × livrés)', dhs(x.livraison)), L('− Agentes (10 DH × livrés)', dhs(x.agentes)),
+    L('= Marge', dhs(x.marge), 't'), L('− Emballage + étiquette (5 DH × envoyés)', dhs(x.emballage)),
+    L('− Pub Meta (' + x.metaUsd + ' $)', dhs(x.pubMeta)),
+    L('− Pub TikTok (' + x.tiktokUsd + ' $)' + (sem ? (x.tiktokManque ? ' · ' + x.tiktokManque + ' j pas saisis' : '') : (x.tiktokSaisi ? '' : ' · pas saisi')), dhs(x.pubTiktok)),
+    L('= Bénéfice réalisé', sgn(x.benefice), 't ' + neg(x.benefice)),
+    x.sansCout ? el('div', { class: 'alerte', text: '⚠️ ' + x.sansCout + ' colis livrés sans prix d’achat connu (compté 0 DH).' }) : null,
+    sem ? null : el('div', {}, el('h3', { text: 'Pub TikTok de ce jour (en $)' }), el('div', { class: 'inl' }, champ, btn), msg,
+      el('div', { class: 'note', text: 'Total des comptes SMI LOGISTIQUE1 + 2. Laisser vide puis Enregistrer pour effacer.' }))));
+  document.body.append(fond);
+}
+
+// ---------- réglages : taux du dollar, déconnexion ----------
+function reglages() {
+  const fond = el('div', { class: 'fond', onclick: e => { if (e.target === fond) fond.remove(); } });
+  const champ = el('input', { class: 'inp', type: 'number', step: '0.01', min: '1', inputmode: 'decimal', value: S.d ? String(S.d.taux) : '10' });
+  const msg = el('div', { class: 'err' });
+  const btn = el('button', { class: 'btn', type: 'button', onclick: async () => {
+    btn.disabled = true; msg.textContent = 'Enregistrement…';
+    try { garder(await appel({ action: 'taux', valeur: champ.value.trim() })); rendre(); fond.remove(); }
+    catch (e) { msg.textContent = '⚠️ ' + (e.message || e); btn.disabled = false; }
+  } }, 'Enregistrer');
+  fond.append(el('div', { class: 'sheet' }, el('div', { class: 'grab' }),
+    el('h3', { text: 'Taux du dollar (1 $ = ? DH)' }), el('div', { class: 'inl' }, champ, btn), msg,
+    el('h3', { text: 'Compte' }),
+    el('button', { class: 'btn', type: 'button', style: 'background:var(--line-2);color:var(--ink)', onclick: () => { store.set('ben_pin', ''); store.set('ben_cache', ''); location.reload(); } }, 'Se déconnecter')));
+  document.body.append(fond);
+}
+
+rendre();
+if (S.pin) charger();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.pin && Date.now() - S.vu > 600000) charger(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
