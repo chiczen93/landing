@@ -216,17 +216,17 @@ function rendre() {
     el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j0.benefice), text: sgn(j0.benefice) }), el('span', { text: "Aujourd'hui · " + j0.expedies + ' envoyés' })),
     el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j1.benefice), text: sgn(j1.benefice) }), el('span', { text: 'Hier · ' + j1.livres + ' livrés' })),
     s1 ? el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(s1.benefice), text: sgn(s1.benefice) }), el('span', { text: 'Semaine passée · ' + semL(s1) })) : null,
-    el('div', { class: 'tile' }, el('b', { class: 'num', text: dhs(s0.pub) }), el('span', { text: 'Pub cette semaine' + (s0.tiktokManque ? ' · TikTok manque' : '') })));
+    el('div', { class: 'tile' }, el('b', { class: 'num', text: dhs(s0.pub) }), el('span', { text: 'Pub semaine · Meta ' + dhs(s0.pubMeta) + ' · TikTok ' + (s0.pubTiktok ? dhs(s0.pubTiktok) : 'pas saisi') })));
   const graph = el('div', { class: 'card' }, el('div', { class: 'h2' }, 'Bénéfice par jour', el('em', { text: '21 jours' })), graphique(d.jours));
   const seg = el('div', { class: 'seg' },
     el('button', { type: 'button', 'aria-pressed': String(S.vue === 'jour'), onclick: () => { S.vue = 'jour'; store.set('ben_vue', 'jour'); rendre(); } }, 'Jour par jour'),
     el('button', { type: 'button', 'aria-pressed': String(S.vue === 'sem'), onclick: () => { S.vue = 'sem'; store.set('ben_vue', 'sem'); rendre(); } }, 'Semaine par semaine'));
   const lignes = S.vue === 'sem'
     ? d.semaines.map(s => el('button', { class: 'row', type: 'button', onclick: () => detail(s, true) },
-        el('div', { class: 'd' }, el('b', {}, semL(s), s.courante ? el('span', { class: 'tag', text: 'en cours' }) : null), el('span', { text: s.livres + ' livrés / ' + s.expedies + ' · marge ' + dhs(s.marge) + ' · pub ' + dhs(s.pub) })),
+        el('div', { class: 'd' }, el('b', {}, semL(s), s.courante ? el('span', { class: 'tag', text: 'en cours' }) : null), el('span', { text: s.livres + ' livrés / ' + s.expedies + ' · Meta ' + dhs(s.pubMeta) + (s.pubTiktok ? ' · TikTok ' + dhs(s.pubTiktok) : '') })),
         el('div', { class: 'v num ' + neg(s.benefice) }, sgn(s.benefice), s.tiktokManque ? el('span', { text: 'TikTok ' + s.tiktokManque + ' j manquants' }) : null)))
     : d.jours.slice(0, 21).map(j => el('button', { class: 'row', type: 'button', onclick: () => detail(j, false) },
-        el('div', { class: 'd' }, el('b', {}, jourL(j.date), j.tiktokSaisi ? null : el('span', { class: 'tag', text: 'TikTok ?' })), el('span', { text: j.livres + ' livrés / ' + j.expedies + ' · ' + j.enCours + ' en route · pub ' + dhs(j.pub) })),
+        el('div', { class: 'd' }, el('b', {}, jourL(j.date), j.tiktokSaisi ? null : el('span', { class: 'tag', text: 'TikTok ?' })), el('span', { text: j.livres + ' livrés / ' + j.expedies + ' · ' + j.enCours + ' en route · Meta ' + dhs(j.pubMeta) + (j.tiktokSaisi ? ' · TikTok ' + dhs(j.pubTiktok) : '') })),
         el('div', { class: 'v num ' + neg(j.benefice) }, sgn(j.benefice))));
   const alertes = [];
   if ((d.erreursMeta || []).length) alertes.push('Pub Meta pas lue pour ' + d.erreursMeta.length + ' compte(s) : ' + d.erreursMeta.map(x => x.split(' : ')[0]).join(', ') + '. Leur pub n’est pas comptée, donc le bénéfice affiché est trop haut.');
