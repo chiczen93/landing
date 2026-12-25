@@ -538,6 +538,10 @@
   .arg-t th { text-align: right; font-size: 11px; color: var(--muted); font-weight: 700; padding: 6px 4px; border-bottom: 1px solid var(--line); } .arg-t th:first-child, .arg-t td:first-child { text-align: left; }
   .arg-t td { text-align: right; padding: 7px 4px; border-bottom: 1px solid var(--line-2); } .arg-t tr.tot td { font-weight: 800; border-bottom: 0; }
   .arg-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+  .ben-in { background: linear-gradient(135deg, rgba(22,163,74,.10), var(--panel)); border-color: #16a34a; } .ben-h { color: #16a34a; }
+  .ben-r { color: #ef4444; } .ben-al { color: #d97706; }
+  .ben-row { display: flex; gap: 8px; } .ben-inp { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--line-2); color: var(--ink); }
+  .ben-btn { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #16a34a; color: #fff; cursor: pointer; } .ben-btn:disabled { opacity: .5; }
 
 .liv-box{margin-top:10px;background:var(--bad-soft);border:1px solid var(--bad);border-radius:10px;padding:9px 10px}
 .liv-box .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--bad);text-transform:uppercase;letter-spacing:.3px}
@@ -588,6 +592,7 @@
       <div class="pwa-bar" id="pwa-bar" hidden></div>
       <div class="pres" id="presence" hidden></div>
       <div class="arg" id="argent" hidden></div>
+      <div class="arg" id="benefice" hidden></div>
       <div class="mod" id="modeles" hidden></div>
       <div class="seg" id="views" role="group" aria-label="Vue">
         <button data-view="orders" aria-pressed="true">Commandes</button>
@@ -749,6 +754,7 @@ async function login(pin) {
     api('villes').then(d => { st.villes = d.villes; $('#villes').replaceChildren(...d.villes.map(v => el('option', { value: v }))); }).catch(() => {});
   }, 2800);
   setTimeout(() => { chargerStock(); chargerArgent(); }, 5000);
+  setTimeout(chargerBenefice, 6500);
 }
 $('#go').addEventListener('click', async () => {
   const p = $('#pin').value.trim(); if (!p) return;
@@ -1769,6 +1775,79 @@ async function chargerArgent() {
     const d = await r.json(); if (d.ok && d.factures) { ARG.fct = d.factures; rendreArgent(); alerteFactures(); }
   } catch (e) {}
 }
+// ---------- 📈 Bénéfice réalisé (admin) : jour par jour et semaine par semaine ----------
+// Calculé par n8n (crm-benefice) depuis la copie Backup des feuilles + dépenses Meta. TikTok : saisi ici en $.
+// Jour = jour d'envoi des colis. Réalisé = colis de ce jour déjà livrés : prix − achat − livraison 35 − agente 10,
+// moins emballage + étiquette 5 DH par colis expédié, moins la pub du jour.
+const BEN = { d: null, vue: 'sem', vu: 0, err: '' };
+const URL_BEN = 'https://n8n.srv2034083.hstgr.cloud/webhook/crm-benefice';
+async function appelBen(extra) {
+  const r = await fetch(URL_BEN, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify({ pin: st.pin, ...(extra || {}) }) }) });
+  const d = await r.json(); if (!d || !d.ok) throw new Error((d && d.erreur) || 'Erreur'); return d;
+}
+async function chargerBenefice() {
+  if (!st.pin || st.agent !== 'ADMIN') return;
+  try { BEN.d = await appelBen(); BEN.vu = Date.now(); BEN.err = ''; } catch (e) { BEN.err = String(e.message || e); }
+  rendreBenefice();
+}
+const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + dhs(Math.abs(n));
+const clsBen = n => n > 0 ? 'arg-v' : n < 0 ? 'ben-r' : '';
+const jourBen = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const semBen = s => s.debut.slice(8, 10) + '/' + s.debut.slice(5, 7) + ' → ' + s.fin.slice(8, 10) + '/' + s.fin.slice(5, 7);
+function rendreBenefice() {
+  const box = $('#benefice'); if (!box) return;
+  box.hidden = st.agent !== 'ADMIN' || (!BEN.d && !BEN.err); if (box.hidden) return;
+  const d = BEN.d, ouvert = store.get('pli_ben') === '1';
+  const s0 = d && d.semaines && d.semaines[0];
+  const tete = el('button', { class: 'pli-h arg-h ben-h', type: 'button', onclick: () => { store.set('pli_ben', ouvert ? '0' : '1'); rendreBenefice(); } },
+    '📈 BÉNÉFICE RÉALISÉ', el('em', ouvert ? { text: BEN.vu ? 'mis à jour ' + heureHM(new Date(BEN.vu).toISOString()) : '' } : { class: 'pli-sum', text: s0 ? 'Semaine ' + sgn(s0.benefice) : '…' }), el('i', { class: 'pli-fl', text: ouvert ? '▴' : '▾' }));
+  if (!ouvert || !d) { box.replaceChildren(el('div', { class: 'arg-in ben-in' }, tete, !d && ouvert ? el('div', { class: 'arg-note', text: '⚠️ ' + BEN.err }) : null)); return; }
+  const j0 = d.jours[0], j1 = d.jours[1];
+  const seg = el('div', { class: 'mod-seg' },
+    el('button', { 'aria-pressed': String(BEN.vue === 'jour'), onclick: () => { BEN.vue = 'jour'; rendreBenefice(); } }, 'Jour par jour'),
+    el('button', { 'aria-pressed': String(BEN.vue === 'sem'), onclick: () => { BEN.vue = 'sem'; rendreBenefice(); } }, 'Semaine par semaine'));
+  const th = el('tr', {}, el('th', { text: BEN.vue === 'sem' ? 'Semaine' : 'Jour' }), el('th', { text: 'Livrés' }), el('th', { text: 'Marge' }), el('th', { text: 'Pub' }), el('th', { text: 'Bénéfice' }));
+  const lignes = BEN.vue === 'sem'
+    ? d.semaines.map(s => el('tr', { style: 'cursor:pointer', onclick: () => voirBen(s, true) }, el('td', { text: semBen(s) + (s.courante ? ' •' : '') }), el('td', { text: s.livres + '/' + s.expedies }), el('td', { text: dhs(s.marge) }), el('td', { text: dhs(s.pub) + (s.tiktokManque ? ' *' : '') }), el('td', { class: clsBen(s.benefice), text: sgn(s.benefice) })))
+    : d.jours.slice(0, 21).map(j => el('tr', { style: 'cursor:pointer', onclick: () => voirBen(j, false) }, el('td', { text: jourBen(j.date) }), el('td', { text: j.livres + '/' + j.expedies }), el('td', { text: dhs(j.marge) }), el('td', { text: dhs(j.pub) + (j.tiktokSaisi ? '' : ' *') }), el('td', { class: clsBen(j.benefice), text: sgn(j.benefice) })));
+  const alertes = [];
+  if ((d.erreursMeta || []).length) alertes.push('⚠️ Meta : ' + d.erreursMeta.length + ' compte(s) pas lisibles (' + d.erreursMeta.map(x => x.split(' : ')[0]).join(', ') + ') — leur pub n\'est pas comptée.');
+  if ((d.manquants || []).length) alertes.push('⚠️ Prix d\'achat manquant : ' + d.manquants.slice(0, 4).map(m => m.nom.split(' — ')[0] + ' (' + m.n + ')').join(', ') + ' — compté 0 DH.');
+  box.replaceChildren(el('div', { class: 'arg-in ben-in' }, tete,
+    s0 ? el('div', { class: 'arg-big ' + clsBen(s0.benefice) }, sgn(s0.benefice).replace(' DH', ' '), el('small', { text: 'DH' })) : null,
+    s0 ? el('div', { class: 'arg-l', text: 'Cette semaine (' + semBen(s0) + ') · ' + s0.livres + ' livrés sur ' + s0.expedies + ' envoyés · ' + s0.enCours + ' encore en route' }) : null,
+    el('div', { class: 'arg-g' },
+      el('div', {}, el('b', { class: clsBen(j1.benefice), text: sgn(j1.benefice) }), el('span', { text: 'Hier · ' + j1.livres + ' livrés / ' + j1.expedies })),
+      el('div', {}, el('b', { class: clsBen(j0.benefice), text: sgn(j0.benefice) }), el('span', { text: "Aujourd'hui · " + j0.expedies + ' envoyés' }))),
+    seg, el('table', { class: 'arg-t' }, th, ...lignes),
+    el('div', { class: 'arg-note', text: '* pub TikTok pas encore saisie · touchez une ligne pour le détail et saisir TikTok. Les colis en route ne sont pas encore comptés : le bénéfice d\'un jour monte au fur et à mesure des livraisons.' }),
+    ...alertes.map(a => el('div', { class: 'arg-note ben-al', text: a }))));
+}
+function voirBen(x, sem) {
+  const fond = el('div', { class: 'lu-fond', style: 'position:fixed;z-index:95', onclick: e => { if (e.target === fond) fond.remove(); } });
+  const L = (k, v, c) => el('div', { class: 'lu-p' }, el('span', { style: 'flex:1', text: k }), el('b', { class: c || '', text: v }));
+  const tx = BEN.d.taux;
+  const champ = el('input', { type: 'number', step: '0.01', min: '0', inputmode: 'decimal', placeholder: 'ex. 85.40', value: x.tiktokSaisi ? String(x.tiktokUsd) : '', class: 'ben-inp' });
+  const msg = el('div', { class: 'arg-note' });
+  const btn = el('button', { class: 'ben-btn', type: 'button', onclick: async () => {
+    btn.disabled = true; msg.textContent = 'Enregistrement…';
+    try { BEN.d = await appelBen({ action: 'tiktok', date: x.date, usd: champ.value.trim() }); BEN.vu = Date.now(); rendreBenefice(); fond.remove(); }
+    catch (e) { msg.textContent = '⚠️ ' + (e.message || e); btn.disabled = false; }
+  } }, 'Enregistrer');
+  fond.append(el('div', { class: 'lu-sheet', style: 'max-height:88%' }, el('div', { class: 'lu-grab' }),
+    el('h3', { text: '📈 ' + (sem ? 'Semaine ' + semBen(x) : jourBen(x.date)) }),
+    L('Colis envoyés', String(x.expedies)), L('✅ Livrés', String(x.livres), 'arg-v'), L('↩️ Retours / refusés', String(x.retours)), L('🚚 Encore en route', String(x.enCours), 'arg-o'),
+    el('h3', { text: 'Calcul' }),
+    L('Chiffre d\'affaires (livrés)', dhs(x.ca)), L('− Prix d\'achat', dhs(x.achat)), L('− Livraison (35 DH × livrés)', dhs(x.livraison)), L('− Agentes (10 DH × livrés)', dhs(x.agentes)),
+    L('= Marge', dhs(x.marge)), L('− Emballage + étiquette (5 DH × envoyés)', dhs(x.emballage)),
+    L('− Pub Meta (' + x.metaUsd + ' $)', dhs(x.pubMeta)), L('− Pub TikTok (' + x.tiktokUsd + ' $)' + (sem ? (x.tiktokManque ? ' · ' + x.tiktokManque + ' jour(s) pas saisis' : '') : (x.tiktokSaisi ? '' : ' · pas saisi')), dhs(x.pubTiktok)),
+    L('= Bénéfice réalisé', sgn(x.benefice), clsBen(x.benefice)),
+    x.sansCout ? el('div', { class: 'arg-note ben-al', text: '⚠️ ' + x.sansCout + ' colis livrés sans prix d\'achat connu (compté 0 DH).' }) : null,
+    sem ? null : el('div', {}, el('h3', { text: '🎵 Pub TikTok de ce jour (en $)' }), el('div', { class: 'ben-row' }, champ, btn), msg,
+      el('div', { class: 'arg-note', text: 'Total des 2 comptes SMI LOGISTIQUE1 + 2. Taux utilisé : 1 $ = ' + tx + ' DH. Laisser vide puis Enregistrer pour effacer.' }))));
+  document.body.append(fond);
+}
+setInterval(() => { if (document.visibilityState === 'visible') chargerBenefice(); }, 1800000);
 // ---------- Modèles (admin) : les plus livrés / les plus retournés + raisons, 30 jours, Irsaliyat + Colya ----------
 const MOD = { tab: 'liv' };
 const RAISONS = [
