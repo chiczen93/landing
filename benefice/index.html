@@ -175,15 +175,16 @@ function rendre() {
   if (!d) { app.replaceChildren(el('div', { class: 'wrap' }, tete, el('div', { class: 'vide', text: S.err ? '⚠️ ' + S.err : 'Chargement…' }))); return; }
   const j0 = d.jours[0];
   const M = (l, v, extra) => el('div', { class: 'mt' }, el('span', { text: l }), el('b', { class: 'num' }, v, extra ? el('small', { text: ' ' + extra }) : null));
+  const S3 = (l, casa, hors) => el('div', { class: 'mt' }, el('span', { text: l }), el('b', { class: 'num', text: String((casa || 0) + (hors || 0)) }), el('small', { text: 'Casa ' + (casa || 0) + ' · hors Casa ' + (hors || 0) }));
   const C = (l, v, s) => el('div', { class: 'mt bleu' }, el('span', { text: l }), el('b', { class: 'num', text: v }), el('small', { text: s }));
   const auj = el('div', { class: 'card' },
     el('div', { class: 'h2' }, "Aujourd'hui · " + jourL(j0.date), el('em', { text: S.vu ? heure(S.vu) : '' })),
     el('div', { class: 'g2' },
       M('Commandes reçues', String(j0.commandes)),
       M('Confirmées', String(j0.confirmees), pct(j0.confirmees, j0.commandes)),
-      M('Sortis hier · ' + jourL(d.jours[1].date).split(' ')[1], String(d.jours[1].expedies)),
-      M('Sortis aujourd’hui', String(j0.expedies)),
-      M('En attente de ramassage', String(d.attenteRamassage || 0)),
+      S3('Sortis hier · ' + jourL(d.jours[1].date).split(' ')[1], d.jours[1].ramassesCasa, d.jours[1].sortisHors),
+      S3('Sortis aujourd’hui', j0.ramassesCasa, j0.sortisHors),
+      S3('En attente de ramassage', d.attenteCasa || 0, d.attenteHors || 0),
       M(j0.tiktokSaisi ? 'Pub Meta + TikTok' : 'Pub Meta (sans TikTok)', usd(j0.pubUsd))),
     el('div', { class: 'g2', style: 'margin-top:8px' },
       C('Coût avant confirmation', usd(j0.coutAvant), 'pub ÷ reçues'),
@@ -216,7 +217,7 @@ function detail(x, sem) {
     el('h3', { text: sem ? 'Semaine ' + semL(x) : jourL(x.date) }),
     L('Commandes reçues', String(x.commandes)), L('Confirmées', x.confirmees + ' (' + pct(x.confirmees, x.commandes) + ')'),
     L('Coût avant confirmation', usd(x.coutAvant)), L('Coût après confirmation', usd(x.coutApres)),
-    L('Colis sortis', String(x.expedies)), L('Livrés', String(x.livres)), L('Retours / refusés', String(x.retours)), L('Encore en route', String(x.enCours)),
+    L('Colis sortis', String(x.expedies)), L('· Casa (ramassés chez Colya)', String(x.ramassesCasa || 0)), L('· Hors Casa (Irsaliyat)', String(x.sortisHors || 0)), L('Livrés', String(x.livres)), L('Retours / refusés', String(x.retours)), L('Encore en route', String(x.enCours)),
     el('h3', { text: 'Calcul' }),
     L('Chiffre d’affaires (livrés)', dhs(x.ca)), L('− Prix d’achat', dhs(x.achat)), L('− Livraison (35 DH × livrés)', dhs(x.livraison)), L('− Agentes (10 DH × livrés)', dhs(x.agentes)),
     L('= Marge', dhs(x.marge), 't'), L('− Emballage + étiquette (5 DH × sortis)', dhs(x.emballage)),
@@ -247,7 +248,7 @@ function reglages() {
 }
 
 // Mise à jour automatique : si une nouvelle version est publiée, la page se recharge une seule fois
-const VERSION = '202612252123';
+const VERSION = '202612252129';
 async function verifierVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
