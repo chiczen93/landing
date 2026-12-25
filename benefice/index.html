@@ -244,6 +244,16 @@ function reglages() {
   document.body.append(fond);
 }
 
+// Mise à jour automatique : si une nouvelle version est publiée, la page se recharge une seule fois
+const VERSION = '202612252102';
+async function verifierVersion() {
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.text()).trim();
+    if (/^\d+$/.test(v) && v !== VERSION && new URLSearchParams(location.search).get('v') !== v && !document.querySelector('.fond')) location.replace(location.pathname + '?v=' + v);
+  } catch (e) {}
+}
+verifierVersion(); setInterval(verifierVersion, 60000);
 rendre();
 if (S.pin) charger();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.pin && Date.now() - S.vu > 600000) charger(); });

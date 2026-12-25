@@ -1,5 +1,5 @@
 // Zena Bénéfice – service worker : installable, ouverture rapide. Les données (webhook n8n) ne sont jamais mises en cache.
-const CACHE = 'zena-benefice-v1';
+const CACHE = 'zena-benefice-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (req.mode === 'navigate') {            // la page : réseau d'abord (toujours la dernière version), cache si hors ligne
-      try { const r = await fetch(req); if (r && r.ok) cache.put(req, r.clone()); return r; } catch (x) { return (await cache.match(req)) || Response.error(); }
+      try { const r = await fetch(req, { cache: 'no-store' }); if (r && r.ok) cache.put(req, r.clone()); return r; } catch (x) { return (await cache.match(req)) || Response.error(); }
     }
     const cached = await cache.match(req);
     const maj = fetch(req).then(r => { if (r && r.ok) cache.put(req, r.clone()); return r; }).catch(() => null);
