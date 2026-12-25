@@ -86,6 +86,12 @@
   .l { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
   .l.t { font-weight: 800; border-bottom: 0; } .l span { color: var(--ink-2); }
   .inl { display: flex; gap: 8px; } .inl .btn { width: auto; margin: 0; padding: 0 16px; }
+  .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mt { background: #f6f1ea; border-radius: 12px; padding: 9px 11px; } .mt span { display: block; font-size: 11.5px; color: var(--muted); }
+  .mt b { display: block; font-size: 19px; font-weight: 800; margin-top: 2px; } .mt small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .mt.bleu { background: #e8f0fc; } .mt.bleu span, .mt.bleu small { color: #1d4f9a; } .mt.bleu b { color: #123a73; }
+  .card .row { box-shadow: none; border-radius: 0; padding: 10px 0; margin: 0; border-top: 1px solid var(--line-2); background: none; }
+  .card .row:first-of-type { border-top: 0; }
   .vide { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
 </style>
 </head>
@@ -147,96 +153,50 @@ function ecranLogin(msg) {
   setTimeout(() => inp.focus(), 50);
 }
 
-// ---------- graphique : bénéfice par jour (barres, + bleu / − rouge) ----------
-function graphique(jours) {
-  const data = [...jours].slice(0, 21).reverse(); // du plus ancien au plus récent
-  const W = 520, H = 150, padT = 8, padB = 20;
-  const max = Math.max(1, ...data.map(j => Math.abs(j.benefice)));
-  const lo = Math.min(0, ...data.map(j => j.benefice)), hi = Math.max(0, ...data.map(j => j.benefice));
-  const y = v => padT + (hi - v) / ((hi - lo) || 1) * (H - padT - padB);
-  const bw = W / data.length, w = Math.max(4, bw - 4);
-  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Bénéfice réalisé par jour, 21 derniers jours' });
-  svg.append(svgEl('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: '#cfc5bb', 'stroke-width': 1 }));
-  const tip = el('div', { class: 'tip' });
-  const box = el('div', { class: 'chart' }, svg, tip);
-  data.forEach((j, i) => {
-    const x = i * bw + (bw - w) / 2, v = j.benefice, y0 = y(0), y1 = y(v);
-    const h = Math.max(1.5, Math.abs(y1 - y0)), top = v >= 0 ? y0 - h : y0;
-    const r = Math.min(4, w / 2, h);
-    // barre arrondie seulement du côté de la valeur
-    const d = v >= 0
-      ? `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${y0} Z`
-      : `M${x},${y0} V${top + h - r} Q${x},${top + h} ${x + r},${top + h} H${x + w - r} Q${x + w},${top + h} ${x + w},${top + h - r} V${y0} Z`;
-    const barre = svgEl('path', { d, fill: v >= 0 ? 'var(--pos)' : 'var(--neg)', opacity: j.enCours > j.livres ? .45 : 1 });
-    const zone = svgEl('rect', { x: i * bw, y: 0, width: bw, height: H, fill: 'transparent', tabindex: 0 });
-    const montre = () => {
-      barre.setAttribute('stroke', 'var(--ink)'); barre.setAttribute('stroke-width', 1.5);
-      tip.replaceChildren(el('b', { text: sgn(v) }), jourL(j.date) + ' · ' + j.livres + ' livrés');
-      const rect = svg.getBoundingClientRect(), px = (i + .5) * bw / W * rect.width;
-      tip.style.left = Math.min(rect.width - 60, Math.max(60, px)) + 'px'; tip.style.top = (Math.min(y0, top) / H * rect.height - 6) + 'px'; tip.style.opacity = 1;
-    };
-    const cache = () => { barre.removeAttribute('stroke'); tip.style.opacity = 0; };
-    zone.addEventListener('pointerenter', montre); zone.addEventListener('pointerleave', cache);
-    zone.addEventListener('focus', montre); zone.addEventListener('blur', cache);
-    zone.addEventListener('click', () => detail(j, false));
-    svg.append(barre, zone);
-    if (i % 7 === data.length % 7 || i === data.length - 1) {
-      const t = svgEl('text', { x: x + w / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7a6a70' }); t.textContent = j.date.slice(8, 10) + '/' + j.date.slice(5, 7); svg.append(t);
-    }
-  });
-  return box;
+// ---------- écran principal : aujourd'hui · bénéfice par jour · bénéfice par semaine ----------
+const usd = n => n === null || n === undefined ? '—' : '$' + n.toFixed(2);
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
+function ligne(x, sem) {
+  const titre = sem ? semL(x) : jourL(x.date);
+  const sous = x.expedies + ' sortis · ' + usd(x.coutAvant) + ' → ' + usd(x.coutApres) + ' · ' + (x.enCours ? x.enCours + ' en route' : x.livres + ' livrés');
+  return el('button', { class: 'row', type: 'button', onclick: () => detail(x, sem) },
+    el('div', { class: 'd' }, el('b', {}, titre, sem && x.courante ? el('span', { class: 'tag', text: 'en cours' }) : null, !sem && !x.tiktokSaisi ? el('span', { class: 'tag', text: 'TikTok ?' }) : null), el('span', { text: sous })),
+    el('div', { class: 'v num ' + neg(x.benefice) }, sgn(x.benefice)));
 }
-
-// ---------- écran principal ----------
 function rendre() {
   if (!S.pin) return ecranLogin();
   const app = document.getElementById('app');
   const d = S.d;
   const tete = el('div', { class: 'top' },
     el('img', { src: 'icons/icon-192.png', alt: '' }),
-    el('h1', {}, 'Bénéfice réalisé', el('small', { text: S.charge ? 'Mise à jour…' : S.vu ? 'Mis à jour à ' + heure(S.vu) : '' })),
+    el('h1', {}, 'Zena Bénéfice', el('small', { text: S.charge ? 'Mise à jour…' : S.vu ? 'Mis à jour à ' + heure(S.vu) : '' })),
     el('button', { class: 'ib' + (S.charge ? ' tourne' : ''), type: 'button', 'aria-label': 'Actualiser', onclick: charger, text: '↻' }),
-    el('button', { class: 'ib', type: 'button', onclick: reglages, text: '⚙︎' }));
+    el('button', { class: 'ib', type: 'button', 'aria-label': 'Réglages', onclick: reglages, text: '⚙︎' }));
   if (!d) { app.replaceChildren(el('div', { class: 'wrap' }, tete, el('div', { class: 'vide', text: S.err ? '⚠️ ' + S.err : 'Chargement…' }))); return; }
-  const s0 = d.semaines[0] || {}, s1 = d.semaines[1], j0 = d.jours[0], j1 = d.jours[1];
-  const tot = s0.expedies || 1;
-  const hero = el('div', { class: 'card' },
-    el('div', { class: 'hero-l', text: 'Cette semaine · ' + semL(s0) }),
-    el('div', { class: 'hero-v num ' + neg(s0.benefice) }, sgn(s0.benefice).replace(' DH', ' '), el('small', { text: 'DH' })),
-    el('div', { class: 'hero-s', text: s0.livres + ' livrés sur ' + s0.expedies + ' colis envoyés · le chiffre monte au fur et à mesure des livraisons' }),
-    el('div', { class: 'bar3' },
-      el('i', { style: `width:${s0.livres / tot * 100}%;background:var(--brand)` }),
-      el('i', { style: `width:${s0.enCours / tot * 100}%;background:#e3b05c` }),
-      el('i', { style: `width:${s0.retours / tot * 100}%;background:var(--mid)` })),
-    el('div', { class: 'leg' },
-      el('span', { style: '--c:var(--brand)', text: 'Livrés ' + s0.livres }),
-      el('span', { style: '--c:#e3b05c', text: 'En route ' + s0.enCours }),
-      el('span', { style: '--c:var(--mid)', text: 'Retours ' + s0.retours })));
-  const tiles = el('div', { class: 'tiles' },
-    el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j0.benefice), text: sgn(j0.benefice) }), el('span', { text: "Aujourd'hui · " + j0.expedies + ' envoyés' })),
-    el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(j1.benefice), text: sgn(j1.benefice) }), el('span', { text: 'Hier · ' + j1.livres + ' livrés' })),
-    s1 ? el('div', { class: 'tile' }, el('b', { class: 'num ' + neg(s1.benefice), text: sgn(s1.benefice) }), el('span', { text: 'Semaine passée · ' + semL(s1) })) : null,
-    el('div', { class: 'tile' }, el('b', { class: 'num', text: dhs(s0.pub) }), el('span', { text: 'Pub semaine · Meta ' + dhs(s0.pubMeta) + ' · TikTok ' + (s0.pubTiktok ? dhs(s0.pubTiktok) : 'pas saisi') })));
-  const graph = el('div', { class: 'card' }, el('div', { class: 'h2' }, 'Bénéfice par jour', el('em', { text: '21 jours' })), graphique(d.jours));
-  const seg = el('div', { class: 'seg' },
-    el('button', { type: 'button', 'aria-pressed': String(S.vue === 'jour'), onclick: () => { S.vue = 'jour'; store.set('ben_vue', 'jour'); rendre(); } }, 'Jour par jour'),
-    el('button', { type: 'button', 'aria-pressed': String(S.vue === 'sem'), onclick: () => { S.vue = 'sem'; store.set('ben_vue', 'sem'); rendre(); } }, 'Semaine par semaine'));
-  const lignes = S.vue === 'sem'
-    ? d.semaines.map(s => el('button', { class: 'row', type: 'button', onclick: () => detail(s, true) },
-        el('div', { class: 'd' }, el('b', {}, semL(s), s.courante ? el('span', { class: 'tag', text: 'en cours' }) : null), el('span', { text: s.livres + ' livrés / ' + s.expedies + ' · Meta ' + dhs(s.pubMeta) + (s.pubTiktok ? ' · TikTok ' + dhs(s.pubTiktok) : '') })),
-        el('div', { class: 'v num ' + neg(s.benefice) }, sgn(s.benefice), s.tiktokManque ? el('span', { text: 'TikTok ' + s.tiktokManque + ' j manquants' }) : null)))
-    : d.jours.slice(0, 21).map(j => el('button', { class: 'row', type: 'button', onclick: () => detail(j, false) },
-        el('div', { class: 'd' }, el('b', {}, jourL(j.date), j.tiktokSaisi ? null : el('span', { class: 'tag', text: 'TikTok ?' })), el('span', { text: j.livres + ' livrés / ' + j.expedies + ' · ' + j.enCours + ' en route · Meta ' + dhs(j.pubMeta) + (j.tiktokSaisi ? ' · TikTok ' + dhs(j.pubTiktok) : '') })),
-        el('div', { class: 'v num ' + neg(j.benefice) }, sgn(j.benefice))));
+  const j0 = d.jours[0];
+  const M = (l, v, extra) => el('div', { class: 'mt' }, el('span', { text: l }), el('b', { class: 'num' }, v, extra ? el('small', { text: ' ' + extra }) : null));
+  const C = (l, v, s) => el('div', { class: 'mt bleu' }, el('span', { text: l }), el('b', { class: 'num', text: v }), el('small', { text: s }));
+  const auj = el('div', { class: 'card' },
+    el('div', { class: 'h2' }, "Aujourd'hui · " + jourL(j0.date), el('em', { text: S.vu ? heure(S.vu) : '' })),
+    el('div', { class: 'g2' },
+      M('Commandes reçues', String(j0.commandes)),
+      M('Confirmées', String(j0.confirmees), pct(j0.confirmees, j0.commandes)),
+      M('Colis sortis', String(j0.expedies)),
+      M(j0.tiktokSaisi ? 'Pub Meta + TikTok' : 'Pub Meta (sans TikTok)', usd(j0.pubUsd))),
+    el('div', { class: 'g2', style: 'margin-top:8px' },
+      C('Coût avant confirmation', usd(j0.coutAvant), 'pub ÷ reçues'),
+      C('Coût après confirmation', usd(j0.coutApres), 'pub ÷ confirmées')),
+    el('div', { class: 'note', style: 'margin-top:8px', text: "Bénéfice d'aujourd'hui : " + sgn(j0.benefice) + ' (il monte quand les colis sont livrés)' }));
+  const parJour = el('div', { class: 'card' }, el('div', { class: 'h2' }, 'Bénéfice par jour', el('em', { text: 'sortis · coût avant → après' })), ...d.jours.slice(1, 22).map(j => ligne(j, false)));
+  const parSem = el('div', { class: 'card' }, el('div', { class: 'h2' }, 'Bénéfice par semaine', el('em', { text: 'lundi → dimanche' })), ...d.semaines.map(x => ligne(x, true)));
   const alertes = [];
-  if ((d.erreursMeta || []).length) alertes.push('Pub Meta pas lue pour ' + d.erreursMeta.length + ' compte(s) : ' + d.erreursMeta.map(x => x.split(' : ')[0]).join(', ') + '. Leur pub n’est pas comptée, donc le bénéfice affiché est trop haut.');
+  if ((d.erreursMeta || []).length) alertes.push('Pub Meta pas lue pour : ' + d.erreursMeta.map(x => x.split(' : ')[0]).join(', ') + '. Leur pub n’est pas comptée : bénéfice trop haut et coûts trop bas.');
   if ((d.manquants || []).length) alertes.push('Prix d’achat inconnu (compté 0 DH) : ' + d.manquants.slice(0, 5).map(m => m.nom.split(' — ')[0] + ' (' + m.n + ')').join(', ') + '.');
   app.replaceChildren(el('div', { class: 'wrap' }, tete,
     S.err ? el('div', { class: 'alerte', text: '⚠️ ' + S.err }) : null,
-    hero, tiles, graph, seg, ...lignes,
-    el('div', { style: 'height:6px' }),
+    auj, parJour, parSem,
     ...alertes.map(a => el('div', { class: 'alerte', text: '⚠️ ' + a })),
-    el('div', { class: 'note', text: 'Calcul : prix des colis livrés − prix d’achat − livraison ' + d.regles.livraison + ' DH − agente ' + d.regles.agente + ' DH par livré − emballage + étiquette ' + d.regles.emballage + ' DH par colis envoyé − pub Meta et TikTok (1 $ = ' + d.taux + ' DH). Les retours ne paient pas de livraison.' })));
+    el('div', { class: 'note', text: 'Bénéfice = prix des colis livrés − prix d’achat − livraison ' + d.regles.livraison + ' DH − agente ' + d.regles.agente + ' DH par livré − emballage + étiquette ' + d.regles.emballage + ' DH par colis sorti − pub Meta et TikTok (1 $ = ' + d.taux + ' DH). Jour = jour où les colis sont sortis. Touchez une ligne pour le détail et pour saisir TikTok.' })));
 }
 
 // ---------- détail d'un jour / d'une semaine + saisie TikTok ----------
@@ -252,10 +212,12 @@ function detail(x, sem) {
   } }, 'Enregistrer');
   fond.append(el('div', { class: 'sheet' }, el('div', { class: 'grab' }),
     el('h3', { text: sem ? 'Semaine ' + semL(x) : jourL(x.date) }),
-    L('Colis envoyés', String(x.expedies)), L('Livrés', String(x.livres)), L('Retours / refusés', String(x.retours)), L('Encore en route', String(x.enCours)),
+    L('Commandes reçues', String(x.commandes)), L('Confirmées', x.confirmees + ' (' + pct(x.confirmees, x.commandes) + ')'),
+    L('Coût avant confirmation', usd(x.coutAvant)), L('Coût après confirmation', usd(x.coutApres)),
+    L('Colis sortis', String(x.expedies)), L('Livrés', String(x.livres)), L('Retours / refusés', String(x.retours)), L('Encore en route', String(x.enCours)),
     el('h3', { text: 'Calcul' }),
     L('Chiffre d’affaires (livrés)', dhs(x.ca)), L('− Prix d’achat', dhs(x.achat)), L('− Livraison (35 DH × livrés)', dhs(x.livraison)), L('− Agentes (10 DH × livrés)', dhs(x.agentes)),
-    L('= Marge', dhs(x.marge), 't'), L('− Emballage + étiquette (5 DH × envoyés)', dhs(x.emballage)),
+    L('= Marge', dhs(x.marge), 't'), L('− Emballage + étiquette (5 DH × sortis)', dhs(x.emballage)),
     L('− Pub Meta (' + x.metaUsd + ' $)', dhs(x.pubMeta)),
     L('− Pub TikTok (' + x.tiktokUsd + ' $)' + (sem ? (x.tiktokManque ? ' · ' + x.tiktokManque + ' j pas saisis' : '') : (x.tiktokSaisi ? '' : ' · pas saisi')), dhs(x.pubTiktok)),
     L('= Bénéfice réalisé', sgn(x.benefice), 't ' + neg(x.benefice)),
