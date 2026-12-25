@@ -181,8 +181,9 @@ function rendre() {
     el('div', { class: 'g2' },
       M('Commandes reçues', String(j0.commandes)),
       M('Confirmées', String(j0.confirmees), pct(j0.confirmees, j0.commandes)),
-      M('Colis sortis', String(j0.expedies)),
+      M('Colis sortis (ramassés)', String(j0.expedies)),
       M(j0.tiktokSaisi ? 'Pub Meta + TikTok' : 'Pub Meta (sans TikTok)', usd(j0.pubUsd))),
+    d.attenteRamassage ? el('div', { class: 'alerte', style: 'margin:8px 0 0', text: '📦 ' + d.attenteRamassage + ' colis en attente de ramassage — ils comptent comme sortis le jour où la société les ramasse.' }) : null,
     el('div', { class: 'g2', style: 'margin-top:8px' },
       C('Coût avant confirmation', usd(j0.coutAvant), 'pub ÷ reçues'),
       C('Coût après confirmation', usd(j0.coutApres), 'pub ÷ confirmées')),
@@ -245,7 +246,7 @@ function reglages() {
 }
 
 // Mise à jour automatique : si une nouvelle version est publiée, la page se recharge une seule fois
-const VERSION = '202612252102';
+const VERSION = '202612252121';
 async function verifierVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
