@@ -137,15 +137,6 @@ h2 em{font-style:italic;color:var(--plum)}
 .feat p{margin:0;color:var(--muted);font-size:15px}
 @media (max-width:860px){.feat{grid-template-columns:1fr 1fr}.feat div:nth-child(2){border-right:0}.feat div{border-bottom:1px solid var(--line)}}
 
-/* galerie mosaïque */
-.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:12px}
-.bento figure{margin:0;border-radius:18px;overflow:hidden;background:var(--rose);position:relative}
-.bento img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.bento figure:hover img{transform:scale(1.04)}
-.bento .tall{grid-row:span 2}
-.bento .wide{grid-column:span 2;grid-row:span 2}
-.bento figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,253,250,.92);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
-@media (max-width:860px){.bento{grid-template-columns:1fr 1fr;grid-auto-rows:170px}.bento .wide{grid-column:span 2}}
 
 /* bande sombre */
 .dark{background:var(--ink);color:#efe8e1;border-radius:34px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr}
@@ -300,16 +291,6 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:30px 0 100p
     </div>
   </section>
 
-  <section style="padding-top:0" class="reveal">
-    <div class="bento">
-      <figure class="wide"><img src="img/pack-couleurs.webp" alt="Six culottes de couleurs variées" loading="lazy"><figcaption>Coloris assortis</figcaption></figure>
-      <figure class="tall"><img src="img/nude-zoom.webp" alt="Ceinture douce sans couture, détail" loading="lazy"><figcaption>Ceinture douce</figcaption></figure>
-      <figure><img src="img/noir-cote.webp" alt="Culotte noire vue de côté" loading="lazy"></figure>
-      <figure><img src="img/blanc-dos.webp" alt="Culotte blanche vue de dos" loading="lazy"></figure>
-      <figure><img src="img/noir-dos.webp" alt="Culotte noire vue de dos" loading="lazy"></figure>
-      <figure><img src="img/pack6.webp" alt="Lot noir, blanc et nude" loading="lazy"></figure>
-    </div>
-  </section>
 
   <section class="reveal" style="padding-top:0">
     <div class="center">
