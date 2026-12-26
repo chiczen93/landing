@@ -638,7 +638,7 @@
 <script>
 const API = 'https://n8n.srv2034083.hstgr.cloud/webhook/crm';
 // Mise à jour automatique : si une nouvelle version est publiée, la page se recharge toute seule
-const VERSION = '202612111553';
+const VERSION = '202612260215';
 async function verifierVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -1704,9 +1704,10 @@ const COULEURS_P = [['Noir', /noire?s?|black|كحل|اكحل|أسود|اسود|�
   ['Rouge', /rouge|red|أحمر|احمر|حمراء/i, '#c0392b'], ['Bleu', /bleu|blue|أزرق|ازرق|زرقاء/i, '#2f6fd6'], ['Vert', /vert|green|أخضر|اخضر/i, '#2e8b57'], ['Nude', /nude|chair/i, '#e2b48f']];
 const enAttenteStk = o => (o.colis && !/doublon/i.test(o.livraison || '') && (!o.livraison || /envoy[ée] [àa]|attente|ramassage|nouveau colis|new_parcel/i.test(o.livraison)));
 function lireProduit(t) {
-  const txt = String(t || ''), parts = txt.split(/\s*—\s*|\s+-\s+(?=\S)/);
-  // nom du modèle : avant le premier « — », sans la taille collée à la fin (« Beauty Shop —xL », « … Beauty Shop XL »)
-  const modele = (parts[0] || 'Autre').replace(/\s+/g, ' ').replace(/[\s\-–—\/]+(?:taille\s*)?(?:[2-6]\s?xl|xxxl|xxl|xl|xs|s|m|l)\s*$/i, '').trim().slice(0, 60) || 'Autre';
+  const txt = String(t || ''), parts = txt.split(/\s*—\s*|\s+-\s+(?=\S)|\s*\/\s*/);
+  // nom du modèle : avant le premier « — » ou « / » (format livreur « Legging Marbella/M/Noir…/3ps »), sans taille, nombre de pièces ni « pack »
+  const modele = (parts[0] || 'Autre').replace(/\s+/g, ' ').replace(/[\s\-–—\/]+(?:taille\s+)?(?:[2-6]\s?xl|xxxl|xxl|xl|xs|s|m|l)\s*$/i, '')
+    .replace(/\s*\d+\s*(?:pi[eè]ces?|pcs?|ps)\s*$/i, '').replace(/^pack\s+/i, '').trim().slice(0, 60) || 'Autre';
   const b = ' ' + txt.toLowerCase() + ' ';
   let m = b.match(/(?<![\p{L}\p{N}])([2-6]\s?xl|xxxl|xxl|xl|xs|s|m|l)(?![\p{L}\p{N}])/u), taille = m ? m[1].replace(/\s/g, '').toUpperCase() : 'Unique';
   if (taille === '2XL') taille = 'XXL'; if (taille === 'XXXL') taille = '3XL';
@@ -1967,7 +1968,7 @@ async function ouvrirStock() {
       ...tailles.map(t => { const x = M.cases.get(c + '|' + t); return el('td', x ? { class: 'n', onclick: () => detail(M.nom + ' · ' + nomT(t) + (c === '—' ? 'Sans couleur' : c), x.o) } : { class: 'z' }, x ? String(x.n) : '–'); }),
       el('td', { class: 't', text: String(tailles.reduce((a, t) => a + ((M.cases.get(c + '|' + t) || {}).n || 0), 0)) })); })) : null;
     return el('div', { class: 'stk-m' }, el('div', { class: 'stk-h' }, el('b', { text: M.nom }), el('span', { text: M.colis + ' cmd · ' + M.pcs + ' pcs' })),
-      el('div', { class: 'stk-w' }, tPacks), tCoul ? el('div', { class: 'stk-sub', text: 'Couleurs (en pièces)' }) : null, tCoul ? el('div', { class: 'stk-w' }, tCoul) : null);
+      el('div', { class: 'stk-w' }, tPacks)); // couleurs retirées : juste le total des pièces et des commandes
   };
   const vue = () => {
     const base = STK.liste.filter(o => o.colis), recB = base.filter(recent);
