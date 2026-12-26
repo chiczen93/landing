@@ -2,7 +2,7 @@
    Vérifie le numéro dès qu'il est écrit ; si déjà commandé, message rouge et la commande ne part pas. */
 (function () {
   var VERIF = 'https://n8n.srv2034083.hstgr.cloud/webhook/verif-commande';
-  var MSG = 'هاد الرقم ديجا دوز كوموند ديال هاد المنتوج. ما يمكنش تدوز كوموند جديدة حتى يدوز أسبوع.';
+  var MSG = window.BLOC7_MSG || 'هاد الرقم ديجا دوز كوموند ديال هاد المنتوج. ما يمكنش تدوز كوموند جديدة حتى يدوز أسبوع.';
   var f = document.querySelector('input[name="telephone"]') || document.getElementById('f-tel');
   if (!f) return;
   var form = f.form;
@@ -10,7 +10,7 @@
   if (!produit) return;
   var box = document.createElement('div');
   box.setAttribute('role', 'alert');
-  box.style.cssText = 'display:none;color:#c0262d;background:#fdecec;border:1px solid #f3b4b4;border-radius:10px;padding:8px 10px;margin:6px 0 0;font-weight:700;font-size:14px;line-height:1.5;text-align:right;direction:rtl';
+  box.style.cssText = 'display:none;color:#c0262d;background:#fdecec;border:1px solid #f3b4b4;border-radius:10px;padding:8px 10px;margin:6px 0 0;font-weight:700;font-size:14px;line-height:1.5;' + (document.documentElement.dir === 'rtl' ? 'text-align:right;direction:rtl' : 'text-align:left;direction:ltr');
   box.textContent = MSG;
   var ancre = f.nextElementSibling && /err/i.test(f.nextElementSibling.className + ' ' + f.nextElementSibling.id) ? f.nextElementSibling : f;
   ancre.parentNode.insertBefore(box, ancre.nextSibling);
