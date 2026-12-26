@@ -104,6 +104,15 @@ h1 em{font-style:italic;color:var(--plum)}
 @keyframes defil{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ribbon div{animation:none}}
 
+/* vidéos */
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:0 auto}
+.vcard{position:relative;margin:0;border-radius:24px;overflow:hidden;background:var(--ink);aspect-ratio:9/16;box-shadow:0 30px 50px -36px rgba(31,27,26,.8)}
+.vcard video{width:100%;height:100%;object-fit:cover;display:block}
+.vsnd{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:rgba(255,253,250,.95);color:var(--ink);font:700 14px Manrope,system-ui,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.vsnd svg{width:18px;height:18px;flex:none}
+.vcard.son .vsnd{background:var(--plum);color:#fff}
+@media (max-width:860px){.vids{gap:10px}.vcard{border-radius:18px}.vsnd{font-size:12.5px;padding:8px 12px;bottom:10px}}
+
 section{padding:64px 0}
 .eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--plum);margin:0 0 10px}
 h2{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px}
@@ -302,6 +311,18 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:30px 0 100p
     </div>
   </section>
 
+  <section class="reveal" style="padding-top:0">
+    <div class="center">
+      <p class="eyebrow">En vidéo</p>
+      <h2>Voyez-la <em>de près</em></h2>
+      <p class="intro">La matière, la taille et la tenue, présentées en vrai. Touchez le bouton pour activer le son.</p>
+    </div>
+    <div class="vids">
+      <figure class="vcard"><video src="vid/v1.mp4" poster="vid/v1.jpg" muted loop playsinline preload="none" aria-label="Présentation vidéo de la culotte en coton bambou"></video><button class="vsnd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span>Activer le son</span></button></figure>
+      <figure class="vcard"><video src="vid/v2.mp4" poster="vid/v2.jpg" muted loop playsinline preload="none" aria-label="Présentation vidéo des grandes tailles"></video><button class="vsnd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span>Activer le son</span></button></figure>
+    </div>
+  </section>
+
   <section class="reveal">
     <div class="dark">
       <div class="txt">
@@ -472,6 +493,36 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;padding:30px 0 100p
     new IntersectionObserver(function (es) { es.forEach(function (e) { sticky.classList.toggle('show', !e.isIntersecting && window.scrollY > 500); }); }).observe(f);
     window.addEventListener('scroll', function () { var r = f.getBoundingClientRect(); sticky.classList.toggle('show', window.scrollY > 500 && (r.top > innerHeight || r.bottom < 0)); }, { passive: true });
   }
+})();
+</script>
+<script>
+/* Vidéos : lecture muette quand visibles, bouton pour activer le son (une seule vidéo avec le son à la fois) */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.vcard'));
+  var ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var OFF = cards.length ? cards[0].querySelector('.vsnd svg').outerHTML : '';
+  function etat(c, son) {
+    var v = c.querySelector('video'), b = c.querySelector('.vsnd');
+    v.muted = !son; c.classList.toggle('son', son);
+    b.innerHTML = (son ? ON : OFF) + '<span>' + (son ? 'Couper le son' : 'Activer le son') + '</span>';
+  }
+  function jouer(v) { if (v.preload === 'none') v.preload = 'auto'; var p = v.play(); if (p) p.catch(function () {}); }
+  cards.forEach(function (c) {
+    var v = c.querySelector('video');
+    c.querySelector('.vsnd').addEventListener('click', function () {
+      var son = v.muted;
+      cards.forEach(function (o) { if (o !== c) etat(o, false); });
+      etat(c, son);
+      if (son) { try { v.currentTime = 0; } catch (e) {} }
+      jouer(v);
+    });
+    v.addEventListener('click', function () { if (v.paused) jouer(v); else v.pause(); });
+  });
+  if (!('IntersectionObserver' in window)) { cards.forEach(function (c) { jouer(c.querySelector('video')); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var v = e.target; if (e.isIntersecting) jouer(v); else { v.pause(); var c = v.closest('.vcard'); if (!v.muted) etat(c, false); } });
+  }, { threshold: .35 });
+  cards.forEach(function (c) { io.observe(c.querySelector('video')); });
 })();
 </script>
 <script src="../bloc7.js" defer></script>
