@@ -94,6 +94,21 @@ h2 em,h1 em{font-style:italic;color:var(--car)}
 .t b{display:block;font-size:19px;margin-bottom:2px}
 .t span{color:var(--ink2);font-size:15.5px}
 
+
+/* Vidéo */
+.vid{padding:8px 0 64px}
+.vid .wrap{display:grid;gap:22px;align-items:center}
+.vid .txt{text-align:center}
+.vid .txt p{color:var(--ink2);margin:10px auto 0;max-width:34ch}
+.vcard{position:relative;width:min(100%,340px);margin:0 auto;aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:var(--esp);box-shadow:0 34px 60px -28px rgba(28,20,16,.65);outline:6px solid var(--paper)}
+.vcard video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.vsnd{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px 11px 14px;background:rgba(28,20,16,.82);backdrop-filter:blur(6px);color:var(--cream);font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 10px 24px -10px #000}
+.vsnd svg{width:20px;height:20px}
+.vcard.son .vsnd{background:var(--car);color:var(--esp)}
+.vcard:not(.son) .vsnd{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,138,85,.55)}50%{box-shadow:0 0 0 10px rgba(201,138,85,0)}}
+@media (min-width:860px){.vid .wrap{grid-template-columns:1fr 1fr}.vid .txt{text-align:left}.vid .txt p{margin-left:0}}
+
 /* Bande sombre raisons */
 .raisons{background:var(--esp);color:var(--cream);padding:60px 0;border-radius:36px 36px 0 0}
 .raisons h2{margin-bottom:26px}
@@ -259,6 +274,22 @@ footer b{color:var(--cream);font-family:"DM Serif Display",serif;font-weight:400
       <div class="t"><div class="c"><img src="img/t-noir-polaire.webp" alt="Polaire à l’intérieur du legging" loading="lazy"></div><div><b>Polaire épaisse</b><span>Une couche moelleuse sur toute la jambe, pour les matins froids et les soirées d’hiver.</span></div></div>
       <div class="t"><div class="c"><img src="img/t-noir-elast.webp" alt="Tissu qui s’étire" loading="lazy"></div><div><b>S’étire avec vous</b><span>Elle suit chaque mouvement : marcher, s’asseoir, se baisser, sans tirer ni marquer.</span></div></div>
       <div class="t"><div class="c"><img src="img/t-noir-revers.webp" alt="Revers polaire à la cheville" loading="lazy"></div><div><b>Chevilles bien fermées</b><span>Un bas de jambe ajusté qui empêche l’air froid de remonter.</span></div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="vid" aria-label="Vidéo">
+  <div class="wrap">
+    <div class="txt">
+      <div class="kick">En vidéo</div>
+      <h2>Regardez la polaire <em>de près</em></h2>
+      <p>Une vraie couche toute douce à l’intérieur, une ceinture haute qui tient. Activez le son pour tout entendre.</p>
+      <a class="btn" href="#commander" style="margin-top:18px">Je commande <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="vcard" id="vcard">
+      <video id="vid" src="vid/v1.mp4" poster="vid/p1.jpg" muted playsinline loop preload="metadata"></video>
+      <button class="vsnd" id="vsnd" type="button"></button>
     </div>
   </div>
 </section>
@@ -477,6 +508,26 @@ footer b{color:var(--cream);font-family:"DM Serif Display",serif;font-weight:400
   var sticky = document.getElementById('sticky');
   function stk() { var r = f.getBoundingClientRect(); sticky.classList.toggle('show', window.scrollY > 520 && (r.top > innerHeight || r.bottom < 0)); }
   window.addEventListener('scroll', stk, { passive: true }); stk();
+})();
+</script>
+<script>
+/* Vidéo : lecture muette quand elle est visible ; bouton (ou toucher la vidéo) pour activer le son de la vidéo */
+(function () {
+  var c = document.getElementById('vcard'), v = document.getElementById('vid'), b = document.getElementById('vsnd');
+  if (!c) return;
+  var ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+  function etat(son) { v.muted = !son; c.classList.toggle('son', son); b.innerHTML = (son ? ON : OFF) + '<span>' + (son ? 'Couper le son' : 'Activer le son') + '</span>'; }
+  function jouer() { var p = v.play(); if (p) p.catch(function () {}); }
+  function basculer() { var son = v.muted; etat(son); if (son) { if (v.ended || v.currentTime > v.duration - 0.3) v.currentTime = 0; jouer(); } }
+  etat(false);
+  b.addEventListener('click', basculer);
+  v.addEventListener('click', basculer);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (e.isIntersecting) { v.preload = 'auto'; jouer(); } else { v.pause(); if (!v.muted) etat(false); }
+    }); }, { threshold: .45 }).observe(c);
+  } else { jouer(); }
 })();
 </script>
 <script src="../bloc7.js"></script>
