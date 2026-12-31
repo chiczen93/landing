@@ -421,6 +421,21 @@
   .appels { display: flex; gap: 4px; }
   .appels i { width: 18px; height: 5px; border-radius: 3px; background: var(--line-2); }
   .appels i.on { background: var(--warn); }
+  .sc-voile { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; }
+  .sc-box { max-width: 560px; margin: 0 auto; padding: 12px 14px 40px; display: flex; flex-direction: column; gap: 10px; }
+  .sc-top { display: flex; align-items: center; justify-content: space-between; font-size: 17px; }
+  .sc-seg { display: flex; }
+  #sc-cam { width: 100%; border-radius: 12px; overflow: hidden; background: #000; min-height: 0; }
+  #sc-cam video { width: 100% !important; border-radius: 12px; }
+  .sc-actions { display: flex; gap: 8px; } .sc-actions .search { flex: 1; } .sc-actions .btn { flex: 1; }
+  .sc-msg { font-weight: 800; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+  .sc-msg.ok { background: var(--ok-soft); color: var(--ok); } .sc-msg.warn { background: var(--warn-soft); color: var(--warn); } .sc-msg.bad { background: var(--bad-soft); color: var(--bad); }
+  .sc-card { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 10px 12px; display: grid; gap: 3px; margin-top: 6px; }
+  .sc-card.ok { border-color: var(--ok); } .sc-card.warn { border-color: var(--warn); } .sc-card.bad { border-color: var(--bad); }
+  .sc-l1 { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; } .sc-l2 { color: var(--ink-2); font-size: 13px; } .sc-l3 { color: var(--muted); font-size: 12px; }
+  .sc-titre { font-weight: 800; font-size: 13px; margin: 8px 0 4px; color: var(--ink-2); }
+  .sc-row { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--line-2); color: var(--ink-2); } .sc-row small { color: var(--muted); }
+  .sc-vide { color: var(--muted); font-size: 13px; padding: 10px 0; }
   .voile { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
   .feuille { background: var(--panel); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   .feuille .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
@@ -581,6 +596,7 @@
         </div>
         <button class="icon-btn btn-stock" id="btn-stock" aria-label="À préparer" hidden>📦<i class="b" hidden></i></button>
         <button class="icon-btn" id="btn-annonces" aria-label="Annonces" hidden>📢</button>
+        <button class="icon-btn" id="btn-scan" aria-label="Scan des colis">📷</button>
         <button class="icon-btn" id="theme-toggle" aria-label="Mode clair / sombre"><svg class="i"><use href="#i-sun"/></svg></button>
         <button class="icon-btn" id="refresh" aria-label="Actualiser"><svg class="i"><use href="#i-refresh"/></svg></button>
         <button class="icon-btn" id="logout" aria-label="Déconnexion"><svg class="i"><use href="#i-out"/></svg><span>Quitter</span></button>
@@ -638,7 +654,7 @@
 <script>
 const API = 'https://n8n.srv2034083.hstgr.cloud/webhook/crm';
 // Mise à jour automatique : si une nouvelle version est publiée, la page se recharge toute seule
-const VERSION = '202612262150';
+const VERSION = '202612312110';
 async function verifierVersion() {
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -2966,6 +2982,109 @@ for (const b of document.querySelectorAll('#views button')) b.addEventListener('
   $('#orders').hidden = st.view !== 'orders'; $('#orders-head').hidden = st.view !== 'orders'; $('#perf').hidden = st.view !== 'perf';
   if (st.view === 'perf') chargerStats();
 });
+
+
+// ---------- 📷 Scan des colis (31/12) : remise à la société de livraison, retours reçus, recherche ----------
+const SCAN_API = 'https://n8n.srv2034083.hstgr.cloud/webhook/crm-scan';
+const SC = { mode: 'remise', cmds: [], scans: [], cam: null, dernier: '', dernierT: 0, charge: false };
+async function apiScan(op, x = {}) {
+  const r = await fetch(SCAN_API, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify({ pin: st.pin, op, ...x }) }) });
+  const d = await r.json(); if (!d.ok) throw new Error(d.erreur || 'Erreur scan'); return d;
+}
+const scNorm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
+const scTrouve = code => { const c = scNorm(code); if (!c) return null; return SC.cmds.find(o => scNorm(o.colis) === c) || SC.cmds.find(o => o.colis && (c.includes(scNorm(o.colis)) || scNorm(o.colis).includes(c))) || null; };
+const scFait = (type, colis) => SC.scans.some(s => s.type === type && scNorm(s.colis) === scNorm(colis));
+const scRetourStatut = l => /retour|refus|annul/i.test(l || '');
+const scFini = l => /livr|retour|refus|annul/i.test(l || '');
+function scBip(ok) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(); const g = a.createGain(); o.frequency.value = ok ? 1250 : 330; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(() => { o.stop(); a.close(); }, ok ? 120 : 380); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 60 : [120, 80, 120]); } catch (e) {}
+}
+async function scCharger() {
+  const [c, s] = await Promise.all([api('commandes', { filtre: 'TOUS', jours: 12 }), apiScan('liste', { jours: 12 })]);
+  SC.cmds = (c.commandes || []).filter(o => o.colis && !/^⚠|^⏳/.test(o.colis)); SC.scans = s.scans || []; SC.charge = true;
+}
+function scCarte(o, code, etat) {
+  if (!o) return el('div', { class: 'sc-card bad' }, el('b', { text: '❓ ' + code }), el('div', { text: 'Colis introuvable dans les commandes des 12 derniers jours' }));
+  const sc = SC.scans.filter(s => scNorm(s.colis) === scNorm(o.colis));
+  return el('div', { class: 'sc-card ' + (etat || '') },
+    el('div', { class: 'sc-l1' }, el('b', { text: o.client || '—' }), el('span', { class: 'pill plain', text: nomPropre(o.agent || '') })),
+    el('div', { class: 'sc-l2', text: (o.ville || '') + ' · ' + String(o.total || '').replace('درهم', 'DH') }),
+    el('div', { class: 'sc-l2', text: o.produit || '' }),
+    el('div', { class: 'sc-l3', text: o.colis + (o.livraison ? ' · ' + o.livraison : '') }),
+    sc.length ? el('div', { class: 'sc-l3', text: sc.map(s => (s.type === 'remise' ? '🚚 remis ' : '↩️ retour reçu ') + new Date(s.quand).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' (' + (s.par === 'ADMIN' ? 'Admin' : nomPropre(s.par)) + ')').join(' · ') }) : null);
+}
+function scListe() {
+  const box = $('#sc-liste'); if (!box) return;
+  if (!SC.charge) { box.replaceChildren(el('div', { class: 'sc-vide', text: 'Chargement…' })); return; }
+  const lim3 = Date.now() - 3 * 86400000, auj = new Date().toISOString().slice(0, 10);
+  let titre, rows, faits;
+  if (SC.mode === 'remise') {
+    faits = SC.scans.filter(s => s.type === 'remise' && s.quand.slice(0, 10) === auj).length;
+    rows = SC.cmds.filter(o => Date.parse(o.date) > lim3 && !scFini(o.livraison) && !scFait('remise', o.colis));
+    titre = '🚚 Remis aujourd’hui : ' + faits + ' · Pas encore scannés (3 derniers jours) : ' + rows.length;
+  } else if (SC.mode === 'retour') {
+    faits = SC.scans.filter(s => s.type === 'retour').length;
+    rows = SC.cmds.filter(o => scRetourStatut(o.livraison) && !scFait('retour', o.colis));
+    titre = '↩️ Retours reçus (12 j) : ' + faits + ' · Retours pas encore reçus : ' + rows.length;
+  } else { box.replaceChildren(el('div', { class: 'sc-vide', text: 'Scannez un colis pour voir sa commande.' })); return; }
+  box.replaceChildren(el('div', { class: 'sc-titre', text: titre }), ...rows.slice(0, 200).map(o => el('div', { class: 'sc-row' }, el('b', { text: o.colis }), ' ', o.client || '', ' · ', o.ville || '', ' · ', nomPropre(o.agent || ''), o.livraison ? el('small', { text: ' — ' + o.livraison }) : null)));
+}
+async function scTraiter(brut) {
+  const code = scNorm(brut); if (!code) return;
+  if (code === SC.dernier && Date.now() - SC.dernierT < 3000) return;
+  SC.dernier = code; SC.dernierT = Date.now();
+  const o = scTrouve(code), res = $('#sc-res');
+  if (SC.mode === 'chercher') { scBip(!!o); res.replaceChildren(scCarte(o, code)); return; }
+  const colis = o ? o.colis : code;
+  if (scFait(SC.mode, colis)) { scBip(false); res.replaceChildren(el('div', { class: 'sc-msg warn', text: '⚠️ Déjà scanné' }), scCarte(o, code, 'warn')); return; }
+  let alerte = '';
+  if (o && SC.mode === 'remise' && scFini(o.livraison)) alerte = '⚠️ Ce colis est déjà « ' + o.livraison + ' »';
+  if (o && SC.mode === 'retour' && !scRetourStatut(o.livraison)) alerte = '⚠️ Pas marqué retour chez la société (' + (o.livraison || 'sans statut') + ')';
+  try {
+    await apiScan('ajouter', { colis, type: SC.mode, infos: o ? [o.client, o.ville, o.agent].join(' · ') : 'inconnu' });
+    SC.scans.push({ colis, type: SC.mode, quand: new Date().toISOString(), par: st.agent });
+    scBip(!!o && !alerte);
+    res.replaceChildren(el('div', { class: 'sc-msg ' + (o && !alerte ? 'ok' : 'warn'), text: alerte || (o ? (SC.mode === 'remise' ? '✅ Remis à la société' : '✅ Retour reçu') : '❓ Enregistré, mais colis inconnu') }), scCarte(o, code, o && !alerte ? 'ok' : 'warn'));
+    scListe();
+  } catch (e) { scBip(false); res.replaceChildren(el('div', { class: 'sc-msg bad', text: '❌ ' + e.message })); }
+}
+function scLib() {
+  if (window.Html5Qrcode) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'; s.onload = ok; s.onerror = () => ko(new Error('Scanner indisponible')); document.head.append(s); });
+}
+async function scCamera() {
+  const b = $('#sc-cam-btn');
+  if (SC.cam) { try { await SC.cam.stop(); } catch (e) {} SC.cam = null; b.textContent = '📷 Ouvrir la caméra'; return; }
+  b.textContent = '…';
+  try {
+    await scLib();
+    SC.cam = new Html5Qrcode('sc-cam');
+    await SC.cam.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => ({ width: Math.min(w * .9, 340), height: Math.min(h * .45, 150) }) }, t => scTraiter(t), () => {});
+    b.textContent = '⏹ Fermer la caméra';
+  } catch (e) { SC.cam = null; b.textContent = '📷 Ouvrir la caméra'; toast('Caméra : ' + (e.message || e), true); }
+}
+function scFermer() { if (SC.cam) { SC.cam.stop().catch(() => {}); SC.cam = null; } const v = document.getElementById('sc-voile'); if (v) v.remove(); }
+function ouvrirScan() {
+  scFermer();
+  const modes = [['remise', '🚚 Remise'], ['retour', '↩️ Retours'], ['chercher', '🔎 Chercher']];
+  const seg = el('div', { class: 'seg sc-seg' }, ...modes.map(([m, t]) => el('button', { 'aria-pressed': String(SC.mode === m), onclick: e => { SC.mode = m; for (const x of seg.children) x.setAttribute('aria-pressed', String(x === e.currentTarget)); $('#sc-res').replaceChildren(); scListe(); } }, t)));
+  const inp = el('input', { class: 'search', id: 'sc-in', placeholder: 'Ou tapez / collez le code du colis', autocapitalize: 'characters', onkeydown: e => { if (e.key === 'Enter') { scTraiter(e.target.value); e.target.value = ''; } } });
+  const v = el('div', { class: 'sc-voile', id: 'sc-voile' },
+    el('div', { class: 'sc-box' },
+      el('div', { class: 'sc-top' }, el('b', { text: '📷 Scan des colis' }), el('button', { class: 'icon-btn', onclick: scFermer }, '✕')),
+      seg,
+      el('div', { id: 'sc-cam' }),
+      el('div', { class: 'sc-actions' }, el('button', { class: 'btn', id: 'sc-cam-btn', onclick: scCamera }, '📷 Ouvrir la caméra')),
+      el('div', { class: 'sc-actions' }, inp, el('button', { class: 'icon-btn', onclick: () => { scTraiter(inp.value); inp.value = ''; } }, 'OK')),
+      el('div', { id: 'sc-res' }),
+      el('div', { id: 'sc-liste' })));
+  document.body.append(v);
+  scListe();
+  scCharger().then(scListe).catch(e => { $('#sc-liste').replaceChildren(el('div', { class: 'sc-vide', text: '❌ ' + e.message })); });
+  scCamera();
+}
+$('#btn-scan').addEventListener('click', ouvrirScan);
 
 // ---------- start ----------
 const saved = store.get('crm_pin');
